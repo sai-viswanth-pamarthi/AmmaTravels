@@ -25,6 +25,7 @@ export interface VehicleColorVariant {
   name: string;
   hex: string;
   image?: string;
+  images?: string[];
 }
 
 export interface Vehicle {
@@ -44,6 +45,7 @@ export interface Vehicle {
   kmLimit: number; // km/day
   excessKmRate: number; // INR/km
   status: VehicleStatus;
+  statusNote?: string;
   specs: {
     engineCc?: number;
     mileageKmpl?: number;

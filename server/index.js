@@ -76,8 +76,15 @@ const interestRateLimiter = createRateLimiter({
 const recentIpSubmissions = new Map();
 
 app.use(cors());
-app.use(express.json({ limit: '15mb' }));
-app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+const UPLOADS_DIR = path.join(__dirname, '../public/uploads');
+const VEHICLE_UPLOADS_DIR = path.join(UPLOADS_DIR, 'vehicles');
+if (!fs.existsSync(VEHICLE_UPLOADS_DIR)) {
+  fs.mkdirSync(VEHICLE_UPLOADS_DIR, { recursive: true });
+}
+app.use('/uploads', express.static(UPLOADS_DIR));
 
 // Health Check Endpoint (for Docker/Render/Cloud monitoring)
 app.get('/api/health', (req, res) => {
@@ -159,10 +166,99 @@ app.get('/api/vehicles/:id', (req, res) => {
   });
 });
 
+// POST /api/uploads/vehicle-images (Admin only - saves uploaded photos to public/uploads/vehicles)
+app.post('/api/uploads/vehicle-images', requireAuth(['admin']), (req, res) => {
+  try {
+    const files = Array.isArray(req.body?.files) ? req.body.files : [];
+    if (files.length === 0) {
+      return res.status(400).json({ success: false, error: 'No image files provided' });
+    }
+
+    const ALLOWED_EXT = {
+      'image/jpeg': 'jpg',
+      'image/jpg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+      'image/avif': 'avif',
+      'image/gif': 'gif',
+    };
+
+    const savedUrls = [];
+    for (let i = 0; i < files.length; i++) {
+      const item = files[i];
+      const rawData = String(item?.dataBase64 || '');
+      const match = rawData.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      const mimeType = match ? match[1].toLowerCase() : String(item?.mimeType || '').toLowerCase();
+      const base64Body = match ? match[2] : rawData;
+
+      const ext = ALLOWED_EXT[mimeType];
+      if (!ext || !base64Body) {
+        return res.status(400).json({
+          success: false,
+          error: `Unsupported or invalid image file: ${item?.filename || `file-${i + 1}`}. Use JPG, PNG, WEBP, AVIF, or GIF.`,
+        });
+      }
+
+      const safeBase = String(item?.filename || 'vehicle')
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[^a-zA-Z0-9_-]/g, '-')
+        .toLowerCase()
+        .slice(0, 40) || 'vehicle';
+
+      const uniqueName = `${Date.now()}-${i + 1}-${safeBase}.${ext}`;
+      const targetPath = path.join(VEHICLE_UPLOADS_DIR, uniqueName);
+      fs.writeFileSync(targetPath, Buffer.from(base64Body, 'base64'));
+      savedUrls.push(`/uploads/vehicles/${uniqueName}`);
+    }
+
+    res.status(201).json({
+      success: true,
+      urls: savedUrls,
+      storagePath: 'public/uploads/vehicles',
+    });
+  } catch (err) {
+    console.error('[Upload] Failed saving vehicle images:', err);
+    res.status(500).json({ success: false, error: 'Failed to save uploaded images to server disk.' });
+  }
+});
+
+// Helper to normalize vehicle color variants and gallery before storing
+function normalizeVehiclePayload(body, existing = {}) {
+  const merged = { ...existing, ...body };
+  const colors = Array.isArray(merged.colors) ? merged.colors : [];
+  const gallerySet = new Set(
+    [
+      ...(Array.isArray(merged.gallery) ? merged.gallery : []),
+      ...(merged.primaryImage ? [merged.primaryImage] : []),
+    ].filter(Boolean)
+  );
+
+  colors.forEach((c) => {
+    if (c && typeof c === 'object') {
+      if (c.image) gallerySet.add(c.image);
+      if (Array.isArray(c.images)) {
+        c.images.filter(Boolean).forEach((img) => gallerySet.add(img));
+      }
+    }
+  });
+
+  if (!merged.primaryImage) {
+    const firstColorImg = colors.find((c) => c && typeof c === 'object' && (c.image || c.images?.[0]));
+    merged.primaryImage =
+      (firstColorImg && (firstColorImg.image || firstColorImg.images?.[0])) ||
+      Array.from(gallerySet)[0] ||
+      '';
+  }
+
+  merged.gallery = Array.from(gallerySet);
+  return merged;
+}
+
 // POST /api/vehicles (Admin only)
 app.post('/api/vehicles', requireAuth(['admin']), (req, res) => {
+  const normalized = normalizeVehiclePayload(req.body);
   const newVehicle = {
-    ...req.body,
+    ...normalized,
     id: `v-${Date.now()}`,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -178,9 +274,10 @@ app.put('/api/vehicles/:id', requireAuth(['admin']), (req, res) => {
   if (idx === -1) {
     return res.status(404).json({ success: false, error: 'Vehicle not found' });
   }
+  const normalized = normalizeVehiclePayload(req.body, db.data.vehicles[idx]);
   db.data.vehicles[idx] = {
-    ...db.data.vehicles[idx],
-    ...req.body,
+    ...normalized,
+    id: db.data.vehicles[idx].id,
     updatedAt: new Date().toISOString(),
   };
   db.save();
@@ -496,6 +593,21 @@ app.put('/api/interests/:id', requireAuth(), (req, res) => {
     });
   }
 
+  // Sync linked vehicle live status (Booked on Confirmed, Available on Completed)
+  const linkedVehicleId = db.data.interests[idx].vehicleId;
+  if (linkedVehicleId && progressStage && progressStage !== previousStage) {
+    const vIdx = db.data.vehicles.findIndex((v) => v.id === linkedVehicleId);
+    if (vIdx !== -1) {
+      if (progressStage === 'Confirmed' && db.data.vehicles[vIdx].status !== 'Maintenance') {
+        db.data.vehicles[vIdx].status = 'Booked';
+        db.data.vehicles[vIdx].updatedAt = new Date().toISOString();
+      } else if (progressStage === 'Completed' && db.data.vehicles[vIdx].status === 'Booked') {
+        db.data.vehicles[vIdx].status = 'Available';
+        db.data.vehicles[vIdx].updatedAt = new Date().toISOString();
+      }
+    }
+  }
+
   db.save();
 
   res.json({ success: true, interest: db.data.interests[idx] });
@@ -629,7 +741,7 @@ const distPath = path.join(__dirname, '../dist');
 if (fs.existsSync(distPath)) {
   app.use(express.static(distPath));
   app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
     res.sendFile(path.join(distPath, 'index.html'));
   });
 }

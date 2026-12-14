@@ -15,6 +15,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { User } from '@/types';
+import { LanguageToggleButton, useLanguage } from '@/lib/i18n';
 
 interface NavbarProps {
   currentUser: User | null;
@@ -39,6 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleDarkMode,
   activeSection = 'hero',
 }) => {
+  const { tr } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -83,7 +85,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 leading-tight">
-                Amma Enterprises
+                {tr('Amma Enterprises', 'అమ్మా ఎంటర్‌ప్రైజెస్')}
               </span>
             </div>
           </button>
@@ -98,7 +100,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'text-stone-700 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white hover:bg-[#FFFDF7] dark:hover:bg-slate-800'
               }`}
             >
-              Home
+              {tr('Home', 'హోమ్')}
             </button>
 
             <button
@@ -109,7 +111,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'text-stone-700 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white hover:bg-[#FFFDF7] dark:hover:bg-slate-800'
               }`}
             >
-              Vehicles & Fleet
+              {tr('Vehicles & Fleet', 'వాహనాలు & ఫ్లీట్')}
             </button>
 
             <button
@@ -120,7 +122,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'text-stone-700 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white hover:bg-[#FFFDF7] dark:hover:bg-slate-800'
               }`}
             >
-              How It Works
+              {tr('How It Works', 'ఎలా పనిచేస్తుంది')}
             </button>
 
             <button
@@ -128,7 +130,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="px-4 py-1.5 text-xs font-semibold rounded-full text-stone-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-[#FFFDF7] dark:hover:bg-slate-800 transition-all duration-200 flex items-center gap-1.5"
             >
               <Search className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>Track Interest</span>
+              <span>{tr('Track Interest', 'స్టేటస్ ట్రాక్')}</span>
             </button>
 
             <button
@@ -139,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'text-stone-700 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white hover:bg-[#FFFDF7] dark:hover:bg-slate-800'
               }`}
             >
-              Reviews
+              {tr('Reviews', 'సమీక్షలు')}
             </button>
 
             <button
@@ -150,12 +152,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'text-stone-700 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white hover:bg-[#FFFDF7] dark:hover:bg-slate-800'
               }`}
             >
-              Contact
+              {tr('Contact', 'సంప్రదించండి')}
             </button>
           </nav>
 
-          {/* Right Action Items: Sun/Moon Toggle, Admin Portal, Menu Button */}
-          <div className="flex items-center gap-2.5">
+          {/* Right Action Items: Language Toggle, Sun/Moon Toggle, Menu Button */}
+          <div className="flex items-center gap-2">
+            {/* One-Click English / Telugu Toggle */}
+            <LanguageToggleButton />
             {/* Sun / Moon Theme Toggle with 200ms transition */}
             <button
               onClick={onToggleDarkMode}
@@ -190,22 +194,22 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handleNavClick('hero')}
               className="w-full text-left px-4 py-3 min-h-[44px] text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl transition-colors flex items-center"
             >
-              Home
+              {tr('Home', 'హోమ్')}
             </button>
             <button
               onClick={() => handleNavClick('vehicles')}
               className="w-full text-left px-4 py-3 min-h-[44px] text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl transition-colors flex items-center justify-between"
             >
-              <span>Vehicles & Fleet</span>
+              <span>{tr('Vehicles & Fleet', 'వాహనాలు & ఫ్లీట్')}</span>
               <span className="text-[11px] bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 px-2.5 py-1 rounded-full font-bold">
-                Cars & Bikes
+                {tr('Cars & Bikes', 'కార్లు & బైక్‌లు')}
               </span>
             </button>
             <button
               onClick={() => handleNavClick('how-it-works')}
               className="w-full text-left px-4 py-3 min-h-[44px] text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl transition-colors flex items-center"
             >
-              How It Works
+              {tr('How It Works', 'ఎలా పనిచేస్తుంది')}
             </button>
             <button
               onClick={() => {
@@ -215,13 +219,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="w-full text-left px-4 py-3 min-h-[44px] text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl transition-colors flex items-center gap-2.5"
             >
               <Search className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-              <span>Track Your Interest</span>
+              <span>{tr('Track Your Interest', 'మీ విచారణను ట్రాక్ చేయండి')}</span>
             </button>
             <button
               onClick={() => handleNavClick('contact')}
               className="w-full text-left px-4 py-3 min-h-[44px] text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl transition-colors flex items-center"
             >
-              Contact Hub in Kakinada
+              {tr('Contact Hub in Kakinada', 'కాకినాడ హబ్‌ను సంప్రదించండి')}
             </button>
           </div>
         </div>

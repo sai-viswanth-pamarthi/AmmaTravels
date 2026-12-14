@@ -24,6 +24,7 @@ import Lenis from 'lenis';
 
 import { Vehicle, InterestSubmission, User } from '@/types';
 import { api } from '@/lib/api';
+import { useLanguage } from '@/lib/i18n';
 import { CheckCircle2, X, ChevronDown, Sparkles } from 'lucide-react';
 
 // Helpers to detect admin and dedicated vehicles page URL routes
@@ -42,6 +43,7 @@ const isVehiclesPath = (): boolean => {
 };
 
 export function App() {
+  const { tr } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
@@ -68,6 +70,7 @@ export function App() {
 
   // Modals state
   const [selectedVehicleForDetails, setSelectedVehicleForDetails] = useState<Vehicle | null>(null);
+  const [selectedColorForDetails, setSelectedColorForDetails] = useState<string | undefined>(undefined);
   const [selectedVehicleForInterest, setSelectedVehicleForInterest] = useState<Vehicle | null>(null);
   const [selectedColorForInterest, setSelectedColorForInterest] = useState<string | undefined>(undefined);
   const [isTrackerOpen, setIsTrackerOpen] = useState(false);
@@ -153,18 +156,22 @@ export function App() {
     };
   }, []);
 
-  // Fetch initial fleet and user session
+  // Fetch initial fleet, subscribe to live vehicle updates, and sync user session
   useEffect(() => {
-    const init = async () => {
+    const refreshFleet = async () => {
       try {
         const list = await api.getVehicles();
         setVehicles(list);
-        const user = api.getCurrentUser();
-        if (user) {
-          setCurrentUser(user);
-        }
       } catch (err) {
-        console.error('Failed to initialize fleet', err);
+        console.error('Failed to refresh fleet', err);
+      }
+    };
+
+    const init = async () => {
+      await refreshFleet();
+      const user = api.getCurrentUser();
+      if (user) {
+        setCurrentUser(user);
       }
     };
     init();
@@ -172,8 +179,15 @@ export function App() {
     const handleAuthChange = () => {
       setCurrentUser(api.getCurrentUser());
     };
+    const handleVehiclesChanged = () => {
+      refreshFleet();
+    };
     window.addEventListener('at_auth_changed', handleAuthChange);
-    return () => window.removeEventListener('at_auth_changed', handleAuthChange);
+    window.addEventListener('at_vehicles_changed', handleVehiclesChanged);
+    return () => {
+      window.removeEventListener('at_auth_changed', handleAuthChange);
+      window.removeEventListener('at_vehicles_changed', handleVehiclesChanged);
+    };
   }, []);
 
   // Navigation handlers
@@ -216,11 +230,15 @@ export function App() {
     }
   };
 
-  const handleReturnToUserSite = () => {
+  const handleReturnToUserSite = async () => {
     if (isAdminPath()) {
       window.history.pushState({ view: 'public' }, '', '/');
     }
     setCurrentView('public');
+    try {
+      const list = await api.getVehicles();
+      setVehicles(list);
+    } catch {}
   };
 
   const handleLoginSuccess = (user: User) => {
@@ -290,13 +308,23 @@ export function App() {
   }, [currentView, currentUser]);
 
   const handleVehicleInterestSuccess = (submission: InterestSubmission) => {
-    setToastMessage(`Your reservation enquiry is recorded! Ref ID: ${submission.refId}`);
+    setToastMessage(
+      tr(
+        `Your reservation enquiry is recorded! Ref ID: ${submission.refId}`,
+        `మీ రిజర్వేషన్ విచారణ నమోదు చేయబడింది! రిఫరెన్స్ ఐడి: ${submission.refId}`
+      )
+    );
   };
 
   // Handle Search Submission from Hero "I'm Interested" card
   const handleSearchBooking = (params: BookingSearchParams) => {
     setLastSearchParams(params);
-    setToastMessage(`Showing vehicles for ${params.pickupLocation} (${params.pickupDate} to ${params.returnDate}). Choose your vehicle and click "I'm Interested".`);
+    setToastMessage(
+      tr(
+        `Showing vehicles for ${params.pickupLocation} (${params.pickupDate} to ${params.returnDate}). Choose your vehicle and click "I'm Interested".`,
+        `${params.pickupLocation} (${params.pickupDate} నుండి ${params.returnDate}) కోసం వాహనాలు చూపుతున్నాము. మీ వాహనాన్ని ఎంచుకుని "నాకు ఆసక్తి ఉంది" క్లిక్ చేయండి.`
+      )
+    );
     handleSelectSection('vehicles');
   };
 
@@ -336,7 +364,7 @@ export function App() {
           <button
             onClick={() => setToastMessage(null)}
             className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            aria-label="Dismiss message"
+            aria-label={tr('Dismiss message', 'సందేశాన్ని మూసివేయండి')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -379,10 +407,16 @@ export function App() {
                 setCurrentView('public');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              onOpenDetails={(v) => setSelectedVehicleForDetails(v)}
-              onOpen360={(v) => setSelectedVehicleForDetails(v)}
-              onSelectInterest={(v) => {
-                setSelectedColorForInterest(undefined);
+              onOpenDetails={(v, color) => {
+                setSelectedColorForDetails(color);
+                setSelectedVehicleForDetails(v);
+              }}
+              onOpen360={(v) => {
+                setSelectedColorForDetails(undefined);
+                setSelectedVehicleForDetails(v);
+              }}
+              onSelectInterest={(v, color) => {
+                setSelectedColorForInterest(color);
                 setSelectedVehicleForInterest(v);
               }}
               lastSearchParams={lastSearchParams}
@@ -448,10 +482,16 @@ export function App() {
               >
                 <VehicleCatalogue
                   vehicles={vehicles}
-                  onOpenDetails={(v) => setSelectedVehicleForDetails(v)}
-                  onOpen360={(v) => setSelectedVehicleForDetails(v)}
-                  onSelectInterest={(v) => {
-                    setSelectedColorForInterest(undefined);
+                  onOpenDetails={(v, color) => {
+                    setSelectedColorForDetails(color);
+                    setSelectedVehicleForDetails(v);
+                  }}
+                  onOpen360={(v) => {
+                    setSelectedColorForDetails(undefined);
+                    setSelectedVehicleForDetails(v);
+                  }}
+                  onSelectInterest={(v, color) => {
+                    setSelectedColorForInterest(color);
                     setSelectedVehicleForInterest(v);
                   }}
                   onViewAllVehicles={() => {
@@ -525,7 +565,7 @@ export function App() {
             <button
               onClick={handleFloatingScrollDown}
               className="fixed bottom-7 right-7 z-40 w-12 h-12 rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-xl shadow-orange-500/40 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 group"
-              aria-label="Scroll to next section"
+              aria-label={tr('Scroll to next section', 'తదుపరి విభాగానికి వెళ్లండి')}
             >
               <ChevronDown className="w-6 h-6 group-hover:translate-y-0.5 transition-transform" />
             </button>
@@ -543,7 +583,7 @@ export function App() {
         isOpen={isLocationsOpen}
         onClose={() => setIsLocationsOpen(false)}
         onSelectHub={(hub) => {
-          setToastMessage(`Pickup location updated to: ${hub}`);
+          setToastMessage(tr(`Pickup location updated to: ${hub}`, `పికప్ స్థానం మార్చబడింది: ${hub}`));
           handleSelectSection('hero');
         }}
       />
@@ -558,10 +598,15 @@ export function App() {
       {selectedVehicleForDetails && (
         <VehicleDetailModal
           vehicle={selectedVehicleForDetails}
+          initialColor={selectedColorForDetails}
           isOpen={!!selectedVehicleForDetails}
-          onClose={() => setSelectedVehicleForDetails(null)}
+          onClose={() => {
+            setSelectedVehicleForDetails(null);
+            setSelectedColorForDetails(undefined);
+          }}
           onSelectInterest={(v, color) => {
             setSelectedVehicleForDetails(null);
+            setSelectedColorForDetails(undefined);
             setSelectedColorForInterest(color);
             setSelectedVehicleForInterest(v);
           }}

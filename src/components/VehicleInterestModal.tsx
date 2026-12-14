@@ -17,6 +17,7 @@ import {
 import { Vehicle, InterestSubmission } from '@/types';
 import { api } from '@/lib/api';
 import { getVehicleWhatsAppUrl } from '@/lib/whatsapp';
+import { useLanguage } from '@/lib/i18n';
 
 interface VehicleInterestModalProps {
   vehicle: Vehicle | null;
@@ -41,6 +42,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
   initialParams,
   onOpenTrack,
 }) => {
+  const { tr } = useLanguage();
   const resetAndClose = React.useCallback(() => {
     setSubmittedData(null);
     setName('');
@@ -122,7 +124,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      setUploadError('File exceeds 5MB limit. Please upload a smaller image or PDF.');
+      setUploadError(tr('File exceeds 5MB limit. Please upload a smaller image or PDF.', 'ఫైల్ 5MB పరిమితిని మించింది. దయచేసి చిన్న ఫోటో లేదా PDF అప్‌లోడ్ చేయండి.'));
       return;
     }
     setUploadError(null);
@@ -156,26 +158,26 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
     const errs: Record<string, string> = {};
 
     if (!valName.trim()) {
-      errs.name = 'Full name is required';
+      errs.name = tr('Full name is required', 'పూర్తి పేరు అవసరం');
     } else if (valName.trim().length < 2) {
-      errs.name = 'Name must be at least 2 characters';
+      errs.name = tr('Name must be at least 2 characters', 'పేరు కనీసం 2 అక్షరాలు ఉండాలి');
     }
 
     const cleanPhone = valPhone.replace(/[^0-9]/g, '');
     if (!cleanPhone) {
-      errs.phone = 'Mobile phone number is required';
+      errs.phone = tr('Mobile phone number is required', 'మొబైల్ నంబర్ అవసరం');
     } else if (cleanPhone.length !== 10) {
-      errs.phone = 'Please enter a valid 10-digit mobile number';
+      errs.phone = tr('Please enter a valid 10-digit mobile number', 'దయచేసి సరైన 10-అంకెల మొబైల్ నంబర్ నమోదు చేయండి');
     }
 
     if (!valPickup) {
-      errs.pickupDate = 'Pickup date is required';
+      errs.pickupDate = tr('Pickup date is required', 'పికప్ తేదీ అవసరం');
     }
 
     if (!valReturn) {
-      errs.returnDate = 'Return date is required';
+      errs.returnDate = tr('Return date is required', 'తిరిగి ఇచ్చే తేదీ అవసరం');
     } else if (valPickup && new Date(valReturn) < new Date(valPickup)) {
-      errs.returnDate = 'Return date cannot be earlier than pickup date';
+      errs.returnDate = tr('Return date cannot be earlier than pickup date', 'తిరిగి ఇచ్చే తేదీ పికప్ తేదీ కంటే ముందు ఉండకూడదు');
     }
 
     setFieldErrors(errs);
@@ -203,7 +205,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
     setTouched({ name: true, phone: true, pickupDate: true, returnDate: true });
     const errs = validate();
     if (Object.keys(errs).length > 0) {
-      setError('Please resolve the highlighted errors before submitting.');
+      setError(tr('Please resolve the highlighted errors before submitting.', 'దయచేసి సబ్మిట్ చేసే ముందు ఎరుపు రంగులో ఉన్న వివరాలను సరిచేయండి.'));
       return;
     }
 
@@ -281,27 +283,28 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
 
             <div className="px-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                Interest Successfully Registered
+                {tr('Interest Successfully Registered', 'విచారణ విజయవంతంగా నమోదు చేయబడింది')}
               </span>
               <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-                Your Interest is Registered!
+                {tr('Your Interest is Registered!', 'మీ ఆసక్తి నమోదు చేయబడింది!')}
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
-                Our Kakinada team has received your enquiry details for{' '}
-                <strong className="text-slate-900 dark:text-white">{vehicle.name}</strong> and will contact you directly to confirm availability and schedule pickup.
+                {tr('Our Kakinada team has received your enquiry details for', 'మా కాకినాడ బృందం మీ విచారణ వివరాలను అందుకుంది: ')}{' '}
+                <strong className="text-slate-900 dark:text-white">{vehicle.name}</strong>{' '}
+                {tr('and will contact you directly to confirm availability and schedule pickup.', 'మరియు వాహన లభ్యతను నిర్ధారించి పికప్ కోసం మిమ్మల్ని నేరుగా సంప్రదిస్తారు.')}
               </p>
             </div>
 
             {/* Reference ID Callout Box */}
             <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center">
               <p className="text-[10px] sm:text-xs text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider">
-                Interest Reference ID
+                {tr('Interest Reference ID', 'విచారణ రిఫరెన్స్ ఐడి')}
               </p>
               <p className="font-mono text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-0.5 tracking-wider">
                 {submittedData.refId}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Save this Reference ID to track status anytime with your phone number ({submittedData.phone})
+                {tr(`Save this Reference ID to track status anytime with your phone number (${submittedData.phone})`, `మీ ఫోన్ నంబర్ (${submittedData.phone})తో స్టేటస్ ట్రాక్ చేయడానికి ఈ రిఫరెన్స్ ఐడిని సేవ్ చేసుకోండి`)}
               </p>
             </div>
 
@@ -310,27 +313,27 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
               <div className="flex items-center justify-between text-xs font-bold text-blue-900 dark:text-blue-300">
                 <span className="flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <span>Requested Rental Dates</span>
+                  <span>{tr('Requested Rental Dates', 'కోరిన అద్దె తేదీలు')}</span>
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200 font-extrabold text-[10px]">
-                  No Payment Required Upfront
+                  {tr('No Payment Required Upfront', 'ముందస్తు చెల్లింపు అవసరం లేదు')}
                 </span>
               </div>
 
               <div className="flex items-center justify-between bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-blue-100 dark:border-slate-800">
                 <div>
-                  <span className="text-[10px] text-slate-500 uppercase font-semibold block">Pickup Date</span>
+                  <span className="text-[10px] text-slate-500 uppercase font-semibold block">{tr('Pickup Date', 'పికప్ తేదీ')}</span>
                   <strong className="text-xs sm:text-sm text-slate-900 dark:text-white font-mono">{submittedData.pickupDate}</strong>
                 </div>
                 <div className="text-slate-400 font-bold px-2">→</div>
                 <div>
-                  <span className="text-[10px] text-slate-500 uppercase font-semibold block">Return Date</span>
+                  <span className="text-[10px] text-slate-500 uppercase font-semibold block">{tr('Return Date', 'తిరిగి ఇచ్చే తేదీ')}</span>
                   <strong className="text-xs sm:text-sm text-slate-900 dark:text-white font-mono">{submittedData.returnDate}</strong>
                 </div>
               </div>
 
               <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 pt-0.5">
-                <span>Selected Pickup Hub:</span>
+                <span>{tr('Selected Pickup Hub:', 'ఎంచుకున్న పికప్ స్థానం:')}</span>
                 <strong className="text-slate-900 dark:text-white truncate max-w-[240px]">{submittedData.pickupLocation}</strong>
               </div>
             </div>
@@ -349,7 +352,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                 className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm tracking-wide shadow-md flex items-center justify-center gap-2 transition-all btn-interactive"
               >
                 <PhoneCall className="w-4 h-4" />
-                <span>Confirm Interest on WhatsApp</span>
+                <span>{tr('Confirm Interest on WhatsApp', 'వాట్సాప్‌లో నిర్ధారించండి')}</span>
               </a>
 
               <button
@@ -358,7 +361,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                 className="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
-                <span>Done / Return to Fleet</span>
+                <span>{tr('Done / Return to Fleet', 'పూర్తయింది / వాహనాలకు తిరిగి వెళ్ళండి')}</span>
               </button>
             </div>
           </div>
@@ -373,7 +376,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                 </div>
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                    Express Interest
+                    {tr('Express Interest', 'ఆసక్తి తెలపండి')}
                   </span>
                   <div className="flex items-center gap-2">
                     <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">
@@ -381,7 +384,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                     </h3>
                     {selectedColor && (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                        Color: {selectedColor}
+                        {tr('Color:', 'రంగు:')} {selectedColor}
                       </span>
                     )}
                   </div>
@@ -392,13 +395,13 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
             {/* Tariff highlight */}
             <div className="my-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
               <span className="text-slate-600 dark:text-slate-300">
-                Tariff: <strong className="text-slate-900 dark:text-white">₹{vehicle.pricePerDay}/day</strong>
+                {tr('Tariff:', 'ధర:')} <strong className="text-slate-900 dark:text-white">₹{vehicle.pricePerDay}/{tr('day', 'రోజు')}</strong>
               </span>
               <span className="text-slate-600 dark:text-slate-300">
-                Deposit: <strong className="text-slate-900 dark:text-white">₹{vehicle.deposit}</strong>
+                {tr('Deposit:', 'డిపాజిట్:')} <strong className="text-slate-900 dark:text-white">₹{vehicle.deposit}</strong>
               </span>
               <span className="text-slate-600 dark:text-slate-300">
-                Free Run: <strong className="text-slate-900 dark:text-white">{vehicle.kmLimit} km/day</strong>
+                {tr('Free Run:', 'ఉచిత కి.మీ:')} <strong className="text-slate-900 dark:text-white">{vehicle.kmLimit} {tr('km/day', 'కి.మీ/రోజు')}</strong>
               </span>
             </div>
 
@@ -412,14 +415,17 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                   <div className="flex-1 text-left">
                     <div className="flex items-center justify-between flex-wrap gap-1.5">
                       <span className="font-bold text-xs text-amber-800 dark:text-amber-300">
-                        Active Reservation Enquiry Detected
+                        {tr('Active Reservation Enquiry Detected', 'యాక్టివ్ రిజర్వేషన్ విచారణ గుర్తించబడింది')}
                       </span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                        Limit: 1 Active Enquiry
+                        {tr('Limit: 1 Active Enquiry', 'పరిమితి: 1 యాక్టివ్ విచారణ')}
                       </span>
                     </div>
                     <p className="text-xs text-amber-800/90 dark:text-amber-200/90 mt-1 leading-relaxed">
-                      You already have an active enquiry (Ref ID: <strong className="font-mono font-bold text-amber-950 dark:text-white">{activeExistingEnquiry.refId}</strong>{activeExistingEnquiry.itemName ? ` for ${activeExistingEnquiry.itemName}` : ''}). To prevent duplicate bookings and spam flood attacks, each customer is limited to 1 active request.
+                      {tr(
+                        `You already have an active enquiry (Ref ID: ${activeExistingEnquiry.refId}${activeExistingEnquiry.itemName ? ` for ${activeExistingEnquiry.itemName}` : ''}). To prevent duplicate bookings and spam flood attacks, each customer is limited to 1 active request.`,
+                        `మీరు ఇప్పటికే ఒక విచారణను నమోదు చేశారు (రిఫరెన్స్ ఐడి: ${activeExistingEnquiry.refId}). డూప్లికేట్ బుకింగ్‌లను నివారించడానికి ఒక కస్టమర్‌కు 1 యాక్టివ్ విచారణ మాత్రమే అనుమతించబడుతుంది.`
+                      )}
                     </p>
                     <div className="flex flex-wrap items-center gap-2 mt-3">
                       {onOpenTrack && (
@@ -432,7 +438,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                           className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
                         >
                           <FileCheck className="w-3.5 h-3.5" />
-                          <span>Track Ref ID: {activeExistingEnquiry.refId}</span>
+                          <span>{tr('Track Ref ID:', 'స్టేటస్ చూడండి:')} {activeExistingEnquiry.refId}</span>
                         </button>
                       )}
                       <a
@@ -442,7 +448,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                         className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5"
                       >
                         <PhoneCall className="w-3.5 h-3.5" />
-                        <span>Modify via WhatsApp</span>
+                        <span>{tr('Modify via WhatsApp', 'వాట్సాప్ ద్వారా మార్చండి')}</span>
                       </a>
                     </div>
                   </div>
@@ -475,7 +481,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                 {/* Full Name */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Your Full Name *
+                    {tr('Your Full Name *', 'మీ పూర్తి పేరు *')}
                   </label>
                   <input
                     type="text"
@@ -506,7 +512,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                 {/* Mobile Phone */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Mobile Phone *
+                    {tr('Mobile Phone *', 'మొబైల్ నంబర్ *')}
                   </label>
                   <input
                     type="tel"
@@ -540,7 +546,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                 {/* Email Address */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Email Address (Optional)
+                    {tr('Email Address (Optional)', 'ఈమెయిల్ చిరునామా (ఐచ్ఛికం)')}
                   </label>
                   <input
                     type="email"
@@ -554,7 +560,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                 {/* Pickup Location */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Pickup Location
+                    {tr('Pickup Location', 'పికప్ స్థానం')}
                   </label>
                   <select
                     value={pickupLocation}
@@ -584,7 +590,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                 {/* Pickup Date */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Pickup Date & Time *
+                    {tr('Pickup Date & Time *', 'పికప్ తేదీ *')}
                   </label>
                   <input
                     type="date"
@@ -615,7 +621,7 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                 {/* Return Date */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Return Date & Time *
+                    {tr('Return Date & Time *', 'తిరిగి ఇచ్చే తేదీ *')}
                   </label>
                   <input
                     type="date"
@@ -646,13 +652,15 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Driving Licence / ID Proof (Optional for Faster Handover)
+                  {tr('Driving Licence / ID Proof (Optional for Faster Handover)', 'డ్రైవింగ్ లైసెన్స్ / ID ప్రూఫ్ (ఐచ్ఛికం)')}
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <label className="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-blue-400 dark:border-blue-600 bg-blue-50/50 dark:bg-blue-950/20 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-blue-700 dark:text-blue-300 text-xs font-semibold transition-colors">
                     <UploadCloud className="w-4 h-4" />
                     <span className="truncate max-w-[200px]">
-                      {uploadedFileName ? `Attached: ${uploadedFileName}` : 'Upload Licence (Image/PDF)'}
+                      {uploadedFileName
+                        ? `${tr('Attached:', 'జతచేయబడింది:')} ${uploadedFileName}`
+                        : tr('Upload Licence (Image/PDF)', 'లైసెన్స్ అప్‌లోడ్ చేయండి (ఫోటో/PDF)')}
                     </span>
                     <input
                       type="file"
@@ -695,13 +703,13 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Specific Requests or Message (Optional)
+                  {tr('Specific Requests or Message (Optional)', 'ప్రత్యేక అభ్యర్థనలు లేదా సందేశం (ఐచ్ఛికం)')}
                 </label>
                 <textarea
                   rows={2}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Need extra helmet, child seat, early morning pickup..."
+                  placeholder={tr('Need extra helmet, child seat, early morning pickup...', 'అదనపు హెల్మెట్, చైల్డ్ సీట్, ఉదయం పికప్ కావాలి...')}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-base sm:text-xs focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none resize-none transition-colors"
                 />
               </div>
@@ -711,28 +719,35 @@ export const VehicleInterestModal: React.FC<VehicleInterestModalProps> = ({
                 {activeExistingEnquiry ? (
                   <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center space-y-2">
                     <p className="text-xs font-bold text-amber-800 dark:text-amber-300">
-                      Enquiry already in progress (Ref: {activeExistingEnquiry.refId})
+                      {tr(`Enquiry already in progress (Ref: ${activeExistingEnquiry.refId})`, `విచారణ ఇప్పటికే కొనసాగుతోంది (రిఫరెన్స్: ${activeExistingEnquiry.refId})`)}
                     </p>
                     <p className="text-[11px] text-amber-700/90 dark:text-amber-300/90">
-                      Submissions are restricted to 1 active reservation per user to protect system resources. Please track your enquiry above or contact us directly on WhatsApp to make changes.
+                      {tr(
+                        'Submissions are restricted to 1 active reservation per user to protect system resources. Please track your enquiry above or contact us directly on WhatsApp to make changes.',
+                        'సిస్టమ్ వనరులను కాపాడటానికి ఒక్కో యూజర్‌కు 1 యాక్టివ్ విచారణ మాత్రమే అనుమతించబడుతుంది. మార్పుల కోసం దయచేసి పైన ట్రాక్ చేయండి లేదా వాట్సాప్‌లో మమ్మల్ని సంప్రదించండి.'
+                      )}
                     </p>
                   </div>
                 ) : (
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full py-3.5 px-4 min-h-[48px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm tracking-wide shadow-md shadow-blue-600/30 active:scale-98 transition-all flex items-center justify-center gap-2 disabled:opacity-60 btn-interactive"
+                    className="w-full py-3.5 px-4 min-h-[48px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm tracking-wide shadow-md shadow-blue-600/30 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-60 btn-interactive"
                   >
                     {submitting ? (
                       <Clock className="w-4 h-4 animate-spin text-white" />
                     ) : (
                       <Sparkles className="w-4 h-4 text-white" />
                     )}
-                    <span>{submitting ? 'Registering Interest...' : "Submit My Interest (I'm Interested)"}</span>
+                    <span>
+                      {submitting
+                        ? tr('Registering Interest...', 'నమోదు అవుతోంది...')
+                        : tr("Submit My Interest (I'm Interested)", 'నా ఆసక్తిని నమోదు చేయండి (సబ్మిట్)')}
+                    </span>
                   </button>
                 )}
                 <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 mt-2">
-                  🔒 No payment required upfront. Amma Travels team will coordinate your pickup directly.
+                  🔒 {tr('No payment required upfront. Amma Travels team will coordinate your pickup directly.', 'ముందస్తు చెల్లింపు అవసరం లేదు. అమ్మా ట్రావెల్స్ టీమ్ నేరుగా మిమ్మల్ని సంప్రదించి ఏర్పాట్లు చేస్తుంది.')}
                 </p>
               </div>
             </form>

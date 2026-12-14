@@ -13,6 +13,7 @@ import { AdminFleetManager } from './AdminFleetManager';
 import { AdminLeadsCRM } from './AdminLeadsCRM';
 import { AdminSettingsManager } from './AdminSettingsManager';
 import { api } from '@/lib/api';
+import { LanguageToggleButton, useLanguage } from '@/lib/i18n';
 
 interface AdminPortalProps {
   currentUser: User;
@@ -27,6 +28,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   onReturnToUserSite,
   onOpen360,
 }) => {
+  const { tr } = useLanguage();
   const [activeTab, setActiveTab] = useState<'dashboard' | 'fleet' | 'leads' | 'settings'>('dashboard');
   const [selectedStatusForFleet, setSelectedStatusForFleet] = useState<string>('all');
 
@@ -171,7 +173,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               }`}
             >
               <LayoutDashboard className="w-3.5 h-3.5" />
-              <span>Dashboard</span>
+              <span>{tr('Dashboard', 'డ్యాష్‌బోర్డ్')}</span>
             </button>
 
             <button
@@ -186,7 +188,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               }`}
             >
               <Car className="w-3.5 h-3.5" />
-              <span>Fleet Manager ({vehicles.length})</span>
+              <span>{tr('Fleet Manager', 'వాహన నిర్వహణ')} ({vehicles.length})</span>
             </button>
 
             <button
@@ -198,7 +200,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              <span>Customer Interests ({leads.length})</span>
+              <span>{tr('Customer Interests', 'కస్టమర్ విచారణలు')} ({leads.length})</span>
             </button>
 
             <button
@@ -210,18 +212,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               }`}
             >
               <Settings className="w-3.5 h-3.5" />
-              <span>Hub & Contact Settings</span>
+              <span>{tr('Hub & Contact Settings', 'హబ్ & సెట్టింగ్స్')}</span>
             </button>
           </nav>
 
-          {/* Right Header Actions: Return to Site & Logout */}
+          {/* Right Header Actions: Language Toggle, Return to Site & Logout */}
           <div className="flex items-center gap-2">
+            <LanguageToggleButton className="!bg-neutral-900 !border-neutral-700 !text-white hover:!bg-neutral-800 !min-h-[36px] !py-1.5" />
             <button
               onClick={onReturnToUserSite}
               className="px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold border border-neutral-700 flex items-center gap-1.5 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5 text-red-500" />
-              <span className="hidden sm:inline">User Site</span>
+              <span className="hidden sm:inline">{tr('User Site', 'యూజర్ సైట్')}</span>
             </button>
 
             <button

@@ -4,6 +4,7 @@ export interface VehicleColorVariant {
   name: string;
   hex: string;
   image: string;
+  images?: string[];
 }
 
 export interface VehicleViewImage {
@@ -483,10 +484,16 @@ export function resolveVehicleColorVariants(vehicle: Vehicle): VehicleColorVaria
     const match = findVehicleModelMedia(vehicle);
     return vehicle.colors.map((c) => {
       if (typeof c === 'object' && c !== null && 'name' in c && 'hex' in c) {
+        const extraImages = Array.isArray((c as any).images)
+          ? (c as any).images.filter(Boolean)
+          : [];
+        const mainColorImage = (c as any).image || extraImages[0] || vehicle.primaryImage;
+        const allColorImages = Array.from(new Set([mainColorImage, ...extraImages].filter(Boolean)));
         return {
           name: c.name,
           hex: c.hex,
-          image: (c as any).image || vehicle.primaryImage,
+          image: mainColorImage,
+          images: allColorImages,
         };
       }
       const colorName = String(c);
@@ -495,7 +502,10 @@ export function resolveVehicleColorVariants(vehicle: Vehicle): VehicleColorVaria
         (mc) => mc.name.toLowerCase().includes(lower) || lower.includes(mc.name.toLowerCase())
       );
       if (foundInMedia) {
-        return foundInMedia;
+        return {
+          ...foundInMedia,
+          images: [foundInMedia.image],
+        };
       }
       let hex = '#4B5563';
       if (lower.includes('white')) hex = '#F8FAFC';
@@ -511,6 +521,7 @@ export function resolveVehicleColorVariants(vehicle: Vehicle): VehicleColorVaria
         name: colorName,
         hex,
         image: vehicle.primaryImage,
+        images: vehicle.primaryImage ? [vehicle.primaryImage] : [],
       };
     });
   }
@@ -518,20 +529,20 @@ export function resolveVehicleColorVariants(vehicle: Vehicle): VehicleColorVaria
   // 2. Fallback to model media catalog
   const match = findVehicleModelMedia(vehicle);
   if (match && match.colors && match.colors.length > 0) {
-    return match.colors;
+    return match.colors.map((c) => ({ ...c, images: [c.image] }));
   }
 
   // 3. Generic fallback
   return vehicle.type === 'bike'
     ? [
-        { name: 'Stealth Black', hex: '#18181B', image: vehicle.primaryImage },
-        { name: 'Fireball Red', hex: '#B91C1C', image: 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1000&q=80' },
-        { name: 'Pure White', hex: '#F8FAFC', image: 'https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=1000&q=80' },
+        { name: 'Stealth Black', hex: '#18181B', image: vehicle.primaryImage, images: [vehicle.primaryImage] },
+        { name: 'Fireball Red', hex: '#B91C1C', image: 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1000&q=80', images: ['https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=1000&q=80'] },
+        { name: 'Pure White', hex: '#F8FAFC', image: 'https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=1000&q=80', images: ['https://images.unsplash.com/photo-1591637333184-19aa84b3e01f?auto=format&fit=crop&w=1000&q=80'] },
       ]
     : [
-        { name: 'Pearl Arctic White', hex: '#F8FAFC', image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80' },
-        { name: 'Crimson Red', hex: '#DC2626', image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80' },
-        { name: 'Midnight Black', hex: '#0F172A', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80' },
+        { name: 'Pearl Arctic White', hex: '#F8FAFC', image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80', images: ['https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80'] },
+        { name: 'Crimson Red', hex: '#DC2626', image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80', images: ['https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80'] },
+        { name: 'Midnight Black', hex: '#0F172A', image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80', images: ['https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80'] },
       ];
 }
 
@@ -560,40 +571,46 @@ export function resolveVehicleImageForColor(vehicle: Vehicle, colorName: string)
 
 /**
  * Compiles a rich photo gallery for the vehicle consisting of:
- * 1. Different vehicle views (Front, Side, Rear, Cockpit, Engine)
- * 2. Photos of the vehicle in each color variant
+ * 1. Primary photo & all vehicle gallery photos (including admin-uploaded multi-photos)
+ * 2. All photos across every color variant
+ * 3. Model catalog angle views
  */
 export function resolveCompleteVehicleGallery(vehicle: Vehicle): Array<{ label: string; url: string }> {
   const match = findVehicleModelMedia(vehicle);
   const result: Array<{ label: string; url: string }> = [];
 
-  // Add primary view
-  const primaryImg = resolvePrimaryVehicleImage(vehicle);
-  result.push({ label: `${vehicle.name} — Main View`, url: primaryImg });
+  const pushUnique = (label: string, url?: string) => {
+    if (!url || !url.trim()) return;
+    if (!result.some((r) => r.url === url)) {
+      result.push({ label, url });
+    }
+  };
 
-  // Add different model views
-  if (match && match.views) {
-    match.views.forEach((v) => {
-      if (!result.some((r) => r.url === v.url)) {
-        result.push(v);
-      }
+  // 1. Primary view
+  const primaryImg = resolvePrimaryVehicleImage(vehicle);
+  pushUnique(`${vehicle.name} — Main View`, primaryImg);
+
+  // 2. All photos from every color variant (including newly added colors & multi-photos per color)
+  const colors = resolveVehicleColorVariants(vehicle);
+  colors.forEach((c) => {
+    const colorPics = Array.from(new Set([c.image, ...(c.images || [])].filter(Boolean)));
+    colorPics.forEach((url, idx) => {
+      const suffix = colorPics.length > 1 ? ` (Photo ${idx + 1})` : '';
+      pushUnique(`${vehicle.name} — ${c.name}${suffix}`, url);
+    });
+  });
+
+  // 3. All extra database / uploaded gallery photos
+  if (vehicle.gallery && vehicle.gallery.length > 0) {
+    vehicle.gallery.forEach((url, i) => {
+      pushUnique(`${vehicle.name} — Photo ${i + 1}`, url);
     });
   }
 
-  // Add vehicle in different color variants
-  const colors = resolveVehicleColorVariants(vehicle);
-  colors.forEach((c) => {
-    if (c.image && !result.some((r) => r.url === c.image)) {
-      result.push({ label: `${vehicle.name} in ${c.name}`, url: c.image });
-    }
-  });
-
-  // Include any extra database gallery photos if present
-  if (vehicle.gallery && vehicle.gallery.length > 0) {
-    vehicle.gallery.forEach((url, i) => {
-      if (url && !result.some((r) => r.url === url)) {
-        result.push({ label: `${vehicle.name} — Gallery ${i + 1}`, url });
-      }
+  // 4. Add catalog model views if available
+  if (match && match.views) {
+    match.views.forEach((v) => {
+      pushUnique(v.label, v.url);
     });
   }
 

@@ -16,6 +16,7 @@ import {
 import { InterestSubmission } from '@/types';
 import { api } from '@/lib/api';
 import { getBookingSupportWhatsAppUrl } from '@/lib/whatsapp';
+import { useLanguage } from '@/lib/i18n';
 
 interface EnquiryTrackerProps {
   isOpen: boolean;
@@ -30,6 +31,7 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
   prefillRefId = '',
   prefillPhone = '',
 }) => {
+  const { tr } = useLanguage();
   const [refId, setRefId] = useState(prefillRefId);
   const [phone, setPhone] = useState(prefillPhone);
   const [loading, setLoading] = useState(false);
@@ -41,7 +43,7 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
   const handleLookup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!refId.trim() || !phone.trim()) {
-      setError('Please enter both your Reference ID and your 10-digit Phone Number.');
+      setError(tr('Please enter both your Reference ID and your 10-digit Phone Number.', 'దయచేసి మీ రిఫరెన్స్ ఐడి మరియు 10-అంకెల ఫోన్ నంబర్ నమోదు చేయండి.'));
       return;
     }
 
@@ -52,20 +54,20 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
       if (data) {
         setEnquiry(data);
       } else {
-        setError('No active enquiry found matching that Reference ID and Phone Number. Please check your details.');
+        setError(tr('No active enquiry found matching that Reference ID and Phone Number. Please check your details.', 'ఈ రిఫరెన్స్ ఐడి మరియు ఫోన్ నంబర్‌తో ఎటువంటి విచారణ కనుగొనబడలేదు. దయచేసి వివరాలను సరిచూసుకోండి.'));
       }
     } catch {
-      setError('An error occurred while tracking. Please verify your connection.');
+      setError(tr('An error occurred while tracking. Please verify your connection.', 'ట్రాక్ చేసేటప్పుడు లోపం సంభవించింది. దయచేసి మళ్లీ ప్రయత్నించండి.'));
     } finally {
       setLoading(false);
     }
   };
 
   const steps = [
-    { key: 'Submitted', label: 'Enquiry Received', desc: 'Logged in Amma Travels system' },
-    { key: 'Contacted', label: 'Team Contacted', desc: 'Coordinator reviewing availability' },
-    { key: 'Confirmed', label: 'Booking Confirmed', desc: 'Slot reserved & fleet assigned' },
-    { key: 'Completed', label: 'Journey Completed', desc: 'Service fulfilled successfully' },
+    { key: 'Submitted', label: tr('Enquiry Received', 'విచారణ అందింది'), desc: tr('Logged in Amma Travels system', 'సిస్టమ్‌లో నమోదైంది') },
+    { key: 'Contacted', label: tr('Team Contacted', 'టీమ్ సంప్రదించింది'), desc: tr('Coordinator reviewing availability', 'లభ్యతను పరిశీలిస్తున్నారు') },
+    { key: 'Confirmed', label: tr('Booking Confirmed', 'బుకింగ్ ఖరారైంది'), desc: tr('Slot reserved & fleet assigned', 'వాహనం కేటాయించబడింది') },
+    { key: 'Completed', label: tr('Journey Completed', 'ప్రయాణం పూర్తయింది'), desc: tr('Service fulfilled successfully', 'సేవ విజయవంతంగా పూర్తయింది') },
   ];
 
   const getStepStatus = (stepKey: string, currentStatus: string) => {
@@ -89,16 +91,16 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
         <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400">
-              Live Status Check
+              {tr('Live Status Check', 'లైవ్ స్టేటస్ చెక్')}
             </span>
             <h3 className="font-display text-xl sm:text-2xl font-bold text-black dark:text-white mt-1">
-              Track Your Interest Enquiry
+              {tr('Track Your Interest Enquiry', 'మీ విచారణ స్థితిని తెలుసుకోండి')}
             </h3>
           </div>
           <button
             onClick={onClose}
             className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 hover:text-black dark:hover:text-white rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            aria-label="Close modal"
+            aria-label={tr('Close modal', 'మూసివేయండి')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -109,7 +111,7 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                Reference ID
+                {tr('Reference ID', 'రిఫరెన్స్ ఐడి')}
               </label>
               <input
                 type="text"
@@ -122,7 +124,7 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                Registered Phone Number
+                {tr('Registered Phone Number', 'నమోదు చేసిన ఫోన్ నంబర్')}
               </label>
               <input
                 type="tel"
@@ -152,7 +154,7 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
             ) : (
               <Search className="w-4 h-4 text-white" />
             )}
-            <span>{loading ? 'Checking status...' : 'Track My Interest'}</span>
+            <span>{loading ? tr('Checking status...', 'తనిఖీ చేస్తోంది...') : tr('Track My Interest', 'నా విచారణను ట్రాక్ చేయండి')}</span>
           </button>
         </form>
 
@@ -163,13 +165,13 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                  Vehicle Rental Interest
+                  {tr('Vehicle Rental Interest', 'వాహన అద్దె విచారణ')}
                 </span>
                 <h4 className="font-display text-lg font-bold text-black dark:text-white">
-                  {enquiry.vehicleName || 'Vehicle Enquiry'}
+                  {enquiry.vehicleName || (enquiry as any).itemName || tr('Vehicle Enquiry', 'వాహన విచారణ')}
                 </h4>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Ref ID: <span className="font-mono font-bold text-blue-600 dark:text-blue-400">{enquiry.refId}</span> • Registered to {enquiry.name}
+                  {tr('Ref ID:', 'రిఫరెన్స్ ఐడి:')} <span className="font-mono font-bold text-blue-600 dark:text-blue-400">{enquiry.refId}</span> • {tr('Registered to', 'పేరు:')} {enquiry.name || (enquiry as any).customerName}
                 </p>
               </div>
 
@@ -185,10 +187,10 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
                       : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
                   }`}
                 >
-                  Status: {enquiry.status}
+                  {tr('Status:', 'స్థితి:')} {enquiry.status}
                 </span>
                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
-                  Stage: {enquiry.progressStage}
+                  {tr('Stage:', 'దశ:')} {enquiry.progressStage}
                 </p>
               </div>
             </div>
@@ -232,25 +234,25 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-zinc-50 dark:bg-zinc-900/60 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800">
               {enquiry.pickupDate && (
                 <div>
-                  <span className="text-zinc-500 dark:text-zinc-400">Pickup Date: </span>
+                  <span className="text-zinc-500 dark:text-zinc-400">{tr('Pickup Date:', 'పికప్ తేదీ:')} </span>
                   <span className="font-semibold text-black dark:text-white">{enquiry.pickupDate}</span>
                 </div>
               )}
               {enquiry.returnDate && (
                 <div>
-                  <span className="text-zinc-500 dark:text-zinc-400">Return Date: </span>
+                  <span className="text-zinc-500 dark:text-zinc-400">{tr('Return Date:', 'తిరిగి ఇచ్చే తేదీ:')} </span>
                   <span className="font-semibold text-black dark:text-white">{enquiry.returnDate}</span>
                 </div>
               )}
               {enquiry.pickupLocation && (
                 <div>
-                  <span className="text-zinc-500 dark:text-zinc-400">Location: </span>
+                  <span className="text-zinc-500 dark:text-zinc-400">{tr('Location:', 'స్థానం:')} </span>
                   <span className="font-semibold text-black dark:text-white">{enquiry.pickupLocation}</span>
                 </div>
               )}
               {enquiry.followUpDate && (
                 <div>
-                  <span className="text-zinc-500 dark:text-zinc-400">Next Follow-up: </span>
+                  <span className="text-zinc-500 dark:text-zinc-400">{tr('Next Follow-up:', 'తదుపరి ఫాలో-అప్:')} </span>
                   <span className="font-semibold text-black dark:text-white">{enquiry.followUpDate}</span>
                 </div>
               )}
@@ -259,16 +261,16 @@ export const EnquiryTracker: React.FC<EnquiryTrackerProps> = ({
             {/* Help / WhatsApp Support */}
             <div className="flex items-center justify-between pt-3">
               <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                Need immediate help with this interest?
+                {tr('Need immediate help with this interest?', 'దీనిపై తక్షణ సహాయం కావాలా?')}
               </span>
               <a
-                href={getBookingSupportWhatsAppUrl(enquiry.refId, enquiry.vehicleName || 'Vehicle')}
+                href={getBookingSupportWhatsAppUrl(enquiry.refId, enquiry.vehicleName || (enquiry as any).itemName || 'Vehicle')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
-                <span>Chat with Coordinator</span>
+                <span>{tr('Chat with Coordinator', 'కోఆర్డినేటర్‌తో చాట్ చేయండి')}</span>
               </a>
             </div>
           </div>

@@ -8,8 +8,10 @@ import {
   ChevronUp,
   Sparkles
 } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 
 export const FloatingConstructionCard: React.FC = () => {
+  const { tr } = useLanguage();
   // Starts minimized on mobile/tablet so it doesn't obstruct critical content or forms, expanded on desktop
   const [isMinimized, setIsMinimized] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -37,12 +39,12 @@ export const FloatingConstructionCard: React.FC = () => {
           </span>
           <Construction className="w-4 h-4 text-amber-400 group-hover:rotate-12 transition-transform flex-shrink-0" />
           <span className="text-xs font-bold text-amber-300 tracking-wide whitespace-nowrap">
-            Under Construction
+            {tr('Under Construction', 'నిర్మాణ దశలో ఉంది')}
           </span>
           <span className="hidden xs:inline text-slate-500">•</span>
           <span className="hidden xs:flex text-xs font-semibold text-slate-200 items-center gap-1.5 whitespace-nowrap">
             <Code2 className="w-3.5 h-3.5 text-blue-400" />
-            <span>Built by Pivot Tech</span>
+            <span>{tr('Built by Pivot Tech', 'పివోట్ టెక్ నిర్మాణం')}</span>
           </span>
           <ChevronUp className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors ml-0.5 flex-shrink-0" />
         </button>
@@ -57,7 +59,7 @@ export const FloatingConstructionCard: React.FC = () => {
             title="Minimize card to badge"
             aria-label="Minimize card"
           >
-            <span>Minimize</span>
+            <span>{tr('Minimize', 'తగ్గించండి')}</span>
             <ChevronDown className="w-3 h-3" />
           </button>
 
@@ -72,7 +74,7 @@ export const FloatingConstructionCard: React.FC = () => {
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-400">
-                    WEBSITE STILL UNDER ACTIVE CONSTRUCTION
+                    {tr('WEBSITE STILL UNDER ACTIVE CONSTRUCTION', 'వెబ్‌సైట్ ఇంకా నిర్మాణ దశలో ఉంది')}
                   </span>
                   <span className="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                 </div>

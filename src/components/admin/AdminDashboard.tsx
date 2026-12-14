@@ -79,11 +79,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       },
     },
     {
-      title: 'Maintenance & Service',
+      title: 'Temporary Servicing',
       value: `${maintenanceCount} Units`,
-      sub: maintenanceCount > 0 ? 'Under routine technical inspection' : 'All vehicles in prime operating condition',
+      sub: maintenanceCount > 0 ? 'Under temporary workshop servicing' : 'All vehicles in prime operating condition',
       icon: AlertTriangle,
-      badge: maintenanceCount > 0 ? 'In Garage' : '100% Operational',
+      badge: maintenanceCount > 0 ? 'Temporary Servicing' : '100% Operational',
       badgeColor: maintenanceCount > 0 ? 'bg-amber-500 text-black' : 'bg-neutral-800 text-emerald-400',
       onClick: () => {
         onSelectStatusForFleet('Maintenance');
@@ -179,7 +179,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => {
                 onSelectStatusForFleet('Booked');
@@ -194,9 +194,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onSelectStatusForFleet('Available');
                 onNavigateTab('fleet');
               }}
-              className="px-3 py-1.5 rounded-full text-xs font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 transition-colors"
+              className="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-200 transition-colors"
             >
               View {availableCount} Available
+            </button>
+            <button
+              onClick={() => {
+                onSelectStatusForFleet('Maintenance');
+                onNavigateTab('fleet');
+              }}
+              className="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-200 transition-colors"
+            >
+              View {maintenanceCount} Servicing
             </button>
           </div>
         </div>
@@ -216,11 +225,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div
             className="bg-amber-500 transition-all duration-500"
             style={{ width: `${(maintenanceCount / (totalVehicles || 1)) * 100}%` }}
-            title={`${maintenanceCount} Maintenance`}
+            title={`${maintenanceCount} Temporary Servicing`}
           />
         </div>
 
-        <div className="flex items-center gap-4 mt-3 text-xs">
+        <div className="flex flex-wrap items-center gap-4 mt-3 text-xs">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-red-600" />
             <span className="font-bold text-black dark:text-white">{bookedCount} Booked ({(bookedCount / (totalVehicles || 1) * 100).toFixed(0)}%)</span>
@@ -231,7 +240,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-            <span className="font-bold text-black dark:text-white">{maintenanceCount} In Service</span>
+            <span className="font-bold text-black dark:text-white">{maintenanceCount} Temporary Servicing</span>
           </div>
         </div>
       </div>
@@ -295,7 +304,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           : 'bg-amber-500 text-black'
                       }`}
                     >
-                      {v.status}
+                      {v.status === 'Maintenance' ? 'Temporary Servicing' : v.status}
                     </span>
                   </div>
                 </div>

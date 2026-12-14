@@ -26,8 +26,8 @@
     --border-subtle: var(--border);
 
     /* Responsive Type Scale using clamp() */
-    --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-heading: 'Poppins', 'Noto Sans Telugu', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-body: 'Inter', 'Noto Sans Telugu', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
     --type-h1: clamp(2.25rem, 1.8rem + 2vw, 3.75rem);
     --type-h2: clamp(1.75rem, 1.45rem + 1.4vw, 2.75rem);

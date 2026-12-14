@@ -1,31 +1,42 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Star, Quote } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 
 export const Testimonials: React.FC = () => {
+  const { tr } = useLanguage();
   const reviews = [
     {
-      name: 'Dr. Srinivas Rao',
-      role: 'Family Trip to Papikondalu & Maredumilli',
-      text: 'Rented the Innova Crysta for a 4-day Godavari road trip. The vehicle was spotless, tires were in great shape, and the pickup process at Bhanugudi was completed in less than 5 minutes. Best rental service in East Godavari.',
+      name: tr('Dr. Srinivas Rao', 'డా. శ్రీనివాస్ రావు'),
+      role: tr('Family Trip to Papikondalu & Maredumilli', 'పాపికొండలు & మారేడుమిల్లి కుటుంబ యాత్ర'),
+      text: tr(
+        'Rented the Innova Crysta for a 4-day Godavari road trip. The vehicle was spotless, tires were in great shape, and the pickup process at Bhanugudi was completed in less than 5 minutes. Best rental service in East Godavari.',
+        '4 రోజుల గోదావరి రోడ్ ట్రిప్ కోసం ఇన్నోవా క్రిస్టాను అద్దెకు తీసుకున్నాము. వాహనం చాలా శుభ్రంగా ఉంది మరియు భానుగుడి వద్ద కేవలం 5 నిమిషాల్లో హ్యాండోవర్ పూర్తయింది. తూర్పు గోదావరిలో ఉత్తమ అద్దె సేవ.'
+      ),
       rating: 5,
       vehicle: 'Toyota Innova Crysta',
       location: 'Kakinada',
     },
     {
-      name: 'Ananya & Karthik Varma',
-      role: 'Destination Wedding Hosts',
-      text: 'Amma Travels managed our complete wedding fleet — from the bridal Fortuner to 3 guest traveller convoys between Rajahmundry Airport and Kakinada. Punctual chauffeurs, well-dressed, and zero stress.',
+      name: tr('Ananya & Karthik Varma', 'అనన్య & కార్తీక్ వర్మ'),
+      role: tr('Destination Wedding Hosts', 'డెస్టినేషన్ వెడ్డింగ్'),
+      text: tr(
+        'Amma Travels managed our complete wedding fleet — from the bridal convoy to 3 guest vehicles between Rajahmundry Airport and Kakinada. Punctual, clean cars, and zero stress.',
+        'రాజమండ్రి విమానాశ్రయం నుండి కాకినాడ వరకు మా వివాహ వాహనాలన్నింటినీ అమ్మా ట్రావెల్స్ అద్భుతంగా నిర్వహించింది. సమయపాలన, శుభ్రమైన కార్లు మరియు ఎటువంటి ఒత్తిడి లేని సేవ.'
+      ),
       rating: 5,
-      vehicle: 'Wedding Royal Convoy',
+      vehicle: tr('Wedding Royal Convoy', 'వెడ్డింగ్ రాయల్ కాన్వాయ్'),
       location: 'Rajahmundry & Kakinada',
     },
     {
-      name: 'Aditya Prasad',
-      role: 'Solo Rider & Tech Professional',
-      text: 'Hired the Royal Enfield Himalayan 450 for a weekend coastal ride through Coringa, Yanam, and Antarvedi. Loved the seamless booking experience and the helmet was genuinely clean and high quality.',
+      name: tr('Aditya Prasad', 'ఆదిత్య ప్రసాద్'),
+      role: tr('Solo Rider & Tech Professional', 'సోలో రైడర్ & టెక్ నిపుణుడు'),
+      text: tr(
+        'Hired the Royal Enfield Continental GT 650 for a weekend coastal ride through Coringa, Yanam, and Antarvedi. Loved the seamless booking experience and the helmet was genuinely clean and high quality.',
+        'కోరింగ, యానాం మరియు అంతర్వేది తీరప్రాంత రైడ్ కోసం రాయల్ ఎన్‌ఫీల్డ్ GT 650 తీసుకున్నాను. బుకింగ్ చాలా సులభంగా ఉంది మరియు ఇచ్చిన హెల్మెట్ చాలా నాణ్యమైనది మరియు శుభ్రంగా ఉంది.'
+      ),
       rating: 5,
-      vehicle: 'RE Himalayan 450',
+      vehicle: 'RE Continental GT 650',
       location: 'Hyderabad to Kakinada',
     },
   ];
@@ -45,20 +56,21 @@ export const Testimonials: React.FC = () => {
             KM 38.2 // Driver Logs & Radio Chatter
           </span>
           <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-3.5 py-1.5 rounded-full border border-blue-200 dark:border-blue-900">
-            Customer Trust
+            {tr('Customer Trust', 'కస్టమర్ నమ్మకం')}
           </span>
         </div>
 
         <h2 className="font-display text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-3">
-          Loved by Locals & Travelers in <span className="text-blue-600 dark:text-blue-400 hand-drawn-underline">Kakinada</span>
+          {tr('Loved by Locals & Travelers in', 'స్థానికులు & ప్రయాణికుల ఆదరణ పొందిన')}{' '}
+          <span className="text-blue-600 dark:text-blue-400 hand-drawn-underline">{tr('Kakinada', 'కాకినాడ')}</span>
         </h2>
 
         <div className="mt-2 text-center font-hand text-xl text-blue-500 font-bold -rotate-1">
-          <span>⭐️ 4.9/5 Rating • 2,500+ Godavari coastal road journeys completed</span>
+          <span>⭐️ {tr('4.9/5 Rating • 2,500+ Godavari coastal road journeys completed', '4.9/5 రేటింగ్ • 2,500+ గోదావరి తీరప్రాంత ప్రయాణాలు పూర్తయ్యాయి')}</span>
         </div>
 
         <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">
-          Real feedback from travelers who explored Andhra roads with our self-drive fleet.
+          {tr('Real feedback from travelers who explored Andhra roads with our self-drive fleet.', 'మా సెల్ఫ్-డ్రైవ్ వాహనాలతో ఆంధ్రా రహదారులపై ప్రయాణించిన వారి నిజమైన అభిప్రాయాలు.')}
         </p>
       </div>
 

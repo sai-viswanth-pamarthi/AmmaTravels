@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin, Phone, Clock, Navigation, CheckCircle2, X } from 'lucide-react';
+import { useLanguage, translateLocation } from '@/lib/i18n';
 
 interface LocationsModalProps {
   isOpen: boolean;
@@ -51,6 +52,7 @@ export const LocationsModal: React.FC<LocationsModalProps> = ({
   onClose,
   onSelectHub,
 }) => {
+  const { lang, tr } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -66,14 +68,17 @@ export const LocationsModal: React.FC<LocationsModalProps> = ({
 
         <div className="flex items-center gap-2.5 text-xs font-black uppercase text-orange-500 mb-2">
           <MapPin className="w-4 h-4 fill-orange-500/20" />
-          <span>RENTAL HUBS & PICKUP POINTS</span>
+          <span>{tr('RENTAL HUBS & PICKUP POINTS', 'అద్దె కేంద్రాలు & పికప్ పాయింట్లు')}</span>
         </div>
 
         <h3 className="text-2xl sm:text-3xl font-black text-stone-900 dark:text-white tracking-tight">
-          Convenient Rental Locations
+          {tr('Convenient Rental Locations', 'అనువైన పికప్ స్థానాలు')}
         </h3>
         <p className="text-xs sm:text-sm text-stone-600 dark:text-neutral-400 mt-1 mb-6">
-          Pickup and drop off your vehicle at any of our verified Godavari district hubs or request doorstep delivery.
+          {tr(
+            'Pickup and drop off your vehicle at any of our verified Godavari district hubs or request doorstep delivery.',
+            'గోదావరి జిల్లాలోని మా ధృవీకరించబడిన ఏ హబ్ వద్దనైనా వాహనాన్ని తీసుకోవచ్చు లేదా డోర్‌స్టెప్ డెలివరీ కోరవచ్చు.'
+          )}
         </p>
 
         <div className="space-y-4">
@@ -85,7 +90,7 @@ export const LocationsModal: React.FC<LocationsModalProps> = ({
               <div className="space-y-1.5 text-left">
                 <div className="flex items-center gap-2">
                   <span className="font-extrabold text-base text-black dark:text-white">
-                    {hub.name}
+                    {translateLocation(hub.name, lang)}
                   </span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-900">
                     {hub.tag}
@@ -115,7 +120,7 @@ export const LocationsModal: React.FC<LocationsModalProps> = ({
                   className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md flex-shrink-0"
                 >
                   <Navigation className="w-3.5 h-3.5" />
-                  <span>Select Hub</span>
+                  <span>{tr('Select Hub', 'ఎంచుకోండి')}</span>
                 </button>
               )}
             </div>

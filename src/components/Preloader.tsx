@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useLanguage } from '@/lib/i18n';
 
 export function Preloader({ onComplete }: { onComplete: () => void }) {
+  const { tr } = useLanguage();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export function Preloader({ onComplete }: { onComplete: () => void }) {
               </span>
             </div>
             <p className="text-[11px] text-blue-200/80 font-bold tracking-widest uppercase">
-              Amma Enterprises · Kakinada Self-Drive Fleet
+              {tr('Amma Enterprises · Kakinada Self-Drive Fleet', 'అమ్మా ఎంటర్‌ప్రైజెస్ · కాకినాడ సెల్ఫ్-డ్రైవ్ ఫ్లీట్')}
             </p>
             <div className="flex items-center justify-center gap-1 pt-2">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce" style={{ animationDelay: '0ms' }} />

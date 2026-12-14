@@ -28,9 +28,17 @@ import {
   resolveVehicleImageForColor,
   resolveCompleteVehicleGallery,
 } from '@/lib/vehicleMedia';
+import {
+  useLanguage,
+  translateTransmission,
+  translateFuel,
+  translateVehicleStatus,
+  translateSubType,
+} from '@/lib/i18n';
 
 interface VehicleDetailModalProps {
   vehicle: Vehicle | null;
+  initialColor?: string;
   isOpen: boolean;
   onClose: () => void;
   onSelectInterest: (vehicle: Vehicle, selectedColor?: string) => void;
@@ -38,12 +46,64 @@ interface VehicleDetailModalProps {
 
 export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   vehicle,
+  initialColor,
   isOpen,
   onClose,
   onSelectInterest,
 }) => {
+  const { lang, tr } = useLanguage();
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [galleryActiveIndex, setGalleryActiveIndex] = useState(0);
+  const [activeColorPhotoIndex, setActiveColorPhotoIndex] = useState(0);
+
+  // Compute available colors (model-specific / admin-configured variants with photos)
+  const availableColors = useMemo(() => {
+    return vehicle ? resolveVehicleColorVariants(vehicle) : [];
+  }, [vehicle]);
+
+  const [selectedColor, setSelectedColor] = useState<string>(
+    initialColor || availableColors[0]?.name || 'Standard Factory'
+  );
+
+  // Sync selected color when vehicle or initialColor changes
+  useEffect(() => {
+    if (vehicle) {
+      const cols = resolveVehicleColorVariants(vehicle);
+      if (initialColor && cols.some((c) => c.name.toLowerCase() === initialColor.toLowerCase())) {
+        const matched = cols.find((c) => c.name.toLowerCase() === initialColor.toLowerCase());
+        setSelectedColor(matched?.name || initialColor);
+      } else if (cols.length > 0) {
+        setSelectedColor(cols[0].name);
+      }
+      setActiveColorPhotoIndex(0);
+    }
+  }, [vehicle, initialColor]);
+
+  // Complete multi-view & multi-color photo gallery
+  const galleryItems = useMemo(() => {
+    return vehicle ? resolveCompleteVehicleGallery(vehicle) : [];
+  }, [vehicle]);
+
+  // Multiple photos for the currently selected color
+  const currentColorPhotos = useMemo(() => {
+    if (!vehicle) return [];
+    const activeVariant = availableColors.find(
+      (c) => c.name.toLowerCase() === selectedColor.toLowerCase()
+    );
+    if (activeVariant) {
+      const imgs = Array.from(
+        new Set([activeVariant.image, ...(activeVariant.images || [])].filter(Boolean))
+      );
+      if (imgs.length > 0) return imgs;
+    }
+    return [resolveVehicleImageForColor(vehicle, selectedColor)].filter(Boolean);
+  }, [vehicle, availableColors, selectedColor]);
+
+  // Dynamically resolve active image for chosen color + selected photo index
+  const currentVehicleImage = useMemo(() => {
+    if (!vehicle) return '';
+    return currentColorPhotos[activeColorPhotoIndex] || resolveVehicleImageForColor(vehicle, selectedColor);
+  }, [vehicle, currentColorPhotos, activeColorPhotoIndex, selectedColor]);
 
   // Strict background scroll-locking: stops Lenis momentum scroll and locks body & html
   useEffect(() => {
@@ -83,36 +143,6 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   if (!isOpen || !vehicle) return null;
 
   const isBike = vehicle.type === 'bike';
-
-  // Compute available colors (model-specific online variants with photos)
-  const availableColors = useMemo(() => {
-    return resolveVehicleColorVariants(vehicle);
-  }, [vehicle]);
-
-  const [selectedColor, setSelectedColor] = useState<string>(
-    availableColors[0]?.name || 'Standard Factory'
-  );
-
-  // Sync selected color if vehicle changes
-  useEffect(() => {
-    if (vehicle) {
-      const cols = resolveVehicleColorVariants(vehicle);
-      if (cols.length > 0) {
-        setSelectedColor(cols[0].name);
-      }
-    }
-  }, [vehicle]);
-
-  // Complete multi-view photo gallery (different model angles + all color editions)
-  const galleryItems = useMemo(() => {
-    return resolveCompleteVehicleGallery(vehicle);
-  }, [vehicle]);
-
-  // Dynamically resolve image based on chosen color (exact model photo in selected color!)
-  const currentVehicleImage = useMemo(() => {
-    return resolveVehicleImageForColor(vehicle, selectedColor);
-  }, [vehicle, selectedColor]);
-
   const engineCc = vehicle.specs?.engineCc || (isBike ? 350 : 1197);
   const mileage = vehicle.specs?.mileageKmpl || (isBike ? 36 : 21);
   const bootSpace = vehicle.specs?.bootSpaceLiters || (isBike ? 25 : 378);
@@ -166,11 +196,11 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                         : 'bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30'
                     }`}
                   >
-                    {isBike ? 'Two Wheeler (Bike / Scooter)' : 'Four Wheeler (Car / SUV)'}
+                    {isBike ? tr('Two Wheeler (Bike / Scooter)', 'టూ వీలర్ (బైక్ / స్కూటర్)') : tr('Four Wheeler (Car / SUV)', 'ఫోర్ వీలర్ (కారు / SUV)')}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {vehicle.brand} • {vehicle.subType} • Model Year {vehicle.year}
+                  {vehicle.brand} • {translateSubType(vehicle.subType, lang)} • {tr('Model Year', 'మోడల్ సంవత్సరం')} {vehicle.year}
                 </p>
               </div>
             </div>
@@ -188,8 +218,8 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 title="Open photo gallery"
               >
                 <ImageIcon className="w-4 h-4" />
-                <span className="hidden sm:inline">View Photo Gallery</span>
-                <span className="text-[11px] bg-white/20 px-1.5 py-0.2 rounded-full">
+                <span className="hidden sm:inline">{tr('View Photo Gallery', 'ఫోటో గ్యాలరీ చూడండి')}</span>
+                <span className="text-[11px] bg-white/20 px-1.5 py-0.5 rounded-full">
                   {galleryItems.length}
                 </span>
               </button>
@@ -221,10 +251,10 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse" />
-                      <span>Choose Color Variant:</span>
+                      <span>{tr('Choose Color Variant:', 'రంగును ఎంచుకోండి:')}</span>
                     </span>
                     <span className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 rounded-full border border-blue-200/60 dark:border-blue-900/40">
-                      Active: {selectedColor}
+                      {tr('Active:', 'ఎంచుకున్నది:')} {selectedColor}
                     </span>
                   </div>
 
@@ -236,7 +266,10 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                         <button
                           key={idx}
                           type="button"
-                          onClick={() => setSelectedColor(col.name)}
+                          onClick={() => {
+                            setSelectedColor(col.name);
+                            setActiveColorPhotoIndex(0);
+                          }}
                           className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold transition-all active:scale-95 ${
                             isSelected
                               ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/30 ring-2 ring-blue-400/50 scale-105'
@@ -266,18 +299,20 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                   />
 
                   {/* Top Left: SubType & Status Badges */}
-                  <div className="absolute top-4 left-4 flex items-center gap-2">
+                  <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
                     <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-900/85 text-white backdrop-blur-md shadow-sm">
-                      {vehicle.subType}
+                      {translateSubType(vehicle.subType, lang)}
                     </span>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase ${
                         vehicle.status === 'Available'
                           ? 'bg-emerald-500 text-white'
-                          : 'bg-amber-500 text-white'
+                          : vehicle.status === 'Booked'
+                          ? 'bg-red-600 text-white'
+                          : 'bg-amber-500 text-slate-950'
                       }`}
                     >
-                      {vehicle.status}
+                      {translateVehicleStatus(vehicle.status, lang)}
                     </span>
                   </div>
 
@@ -291,27 +326,57 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                     className="absolute bottom-4 right-4 px-3 py-1.5 rounded-full bg-slate-900/85 hover:bg-blue-600 text-white text-xs font-bold backdrop-blur-md border border-white/20 shadow-lg flex items-center gap-1.5 transition-colors"
                   >
                     <Maximize2 className="w-3.5 h-3.5" />
-                    <span>Photos ({galleryItems.length})</span>
+                    <span>{tr('All Photos', 'అన్ని ఫోటోలు')} ({galleryItems.length})</span>
                   </button>
 
                   {/* Bottom Left: Selected Color Indicator Pill */}
                   <div className="absolute bottom-4 left-4">
                     <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white backdrop-blur-md border border-[#E8DFCF] dark:border-slate-700 shadow-md flex items-center gap-1.5">
-                      <span>Live Color:</span>
+                      <span>{tr('Live Color:', 'రంగు:')}</span>
                       <strong className="text-blue-600 dark:text-blue-400">{selectedColor}</strong>
                     </span>
                   </div>
                 </div>
+
+                {/* Multiple Photos for Selected Color (if > 1) */}
+                {currentColorPhotos.length > 1 && (
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                    {currentColorPhotos.map((imgUrl, pIdx) => (
+                      <button
+                        key={pIdx}
+                        type="button"
+                        onClick={() => setActiveColorPhotoIndex(pIdx)}
+                        className={`relative w-20 h-14 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${
+                          activeColorPhotoIndex === pIdx
+                            ? 'border-blue-600 scale-105 shadow-md'
+                            : 'border-slate-200 dark:border-slate-800 opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`${selectedColor} view ${pIdx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {vehicle.statusNote && (
+                  <div className="px-4 py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-xs text-amber-800 dark:text-amber-300 font-semibold">
+                    Status Note: {vehicle.statusNote}
+                  </div>
+                )}
 
                 {/* 3. MEANINGFUL TECHNICAL SPECIFICATION CARDS */}
                 <div className="space-y-3 pt-1">
                   <div className="flex items-center justify-between">
                     <h3 className="font-display font-black text-sm uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
                       <Settings className="w-4 h-4 text-blue-600" />
-                      <span>Technical Specifications</span>
+                      <span>{tr('Technical Specifications', 'సాంకేతిక వివరాలు')}</span>
                     </h3>
                     <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      OEM Verified
+                      {tr('OEM Verified', 'కంపెనీ ధృవీకరించినవి')}
                     </span>
                   </div>
 
@@ -319,23 +384,23 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                     {/* Gearbox / Transmission */}
                     <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Gearbox</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr('Gearbox', 'గేర్ బాక్స్')}</span>
                         <div className="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                           <Settings className="w-3.5 h-3.5" />
                         </div>
                       </div>
                       <div>
                         <span className="font-extrabold text-sm text-slate-900 dark:text-white block">
-                          {vehicle.transmission}
+                          {translateTransmission(vehicle.transmission, lang)}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium">Smooth shifting</span>
+                        <span className="text-[10px] text-slate-500 font-medium">{tr('Smooth shifting', 'స్మూత్ డ్రైవ్')}</span>
                       </div>
                     </div>
 
                     {/* Displacement / Engine CC */}
                     <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Engine</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr('Engine', 'ఇంజిన్')}</span>
                         <div className="w-6 h-6 rounded-lg bg-orange-50 dark:bg-orange-950/70 text-orange-600 dark:text-orange-400 flex items-center justify-center">
                           <Gauge className="w-3.5 h-3.5" />
                         </div>
@@ -344,21 +409,21 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                         <span className="font-extrabold text-sm text-slate-900 dark:text-white block">
                           {engineCc} CC
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium">Power plant</span>
+                        <span className="text-[10px] text-slate-500 font-medium">{tr('Power plant', 'శక్తివంతమైన ఇంజిన్')}</span>
                       </div>
                     </div>
 
                     {/* Fuel & Mileage */}
                     <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Efficiency</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr('Efficiency', 'మైలేజ్')}</span>
                         <div className="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                           <Fuel className="w-3.5 h-3.5" />
                         </div>
                       </div>
                       <div>
                         <span className="font-extrabold text-sm text-slate-900 dark:text-white block truncate">
-                          {vehicle.fuel}
+                          {translateFuel(vehicle.fuel, lang)}
                         </span>
                         <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">~{mileage} km/l</span>
                       </div>
@@ -367,23 +432,23 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                     {/* Seating */}
                     <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Cabin</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr('Cabin', 'సీట్లు')}</span>
                         <div className="w-6 h-6 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                           <Users className="w-3.5 h-3.5" />
                         </div>
                       </div>
                       <div>
                         <span className="font-extrabold text-sm text-slate-900 dark:text-white block">
-                          {vehicle.seats} {vehicle.seats === 1 ? 'Rider' : 'Persons'}
+                          {vehicle.seats} {vehicle.seats === 1 ? tr('Rider', 'రైడర్') : tr('Persons', 'వ్యక్తులు')}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium">Comfort seats</span>
+                        <span className="text-[10px] text-slate-500 font-medium">{tr('Comfort seats', 'సౌకర్యవంతమైన సీట్లు')}</span>
                       </div>
                     </div>
 
                     {/* Luggage Space */}
                     <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Boot Space</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr('Boot Space', 'లగేజీ స్థలం')}</span>
                         <div className="w-6 h-6 rounded-lg bg-purple-50 dark:bg-purple-950/70 text-purple-600 dark:text-purple-400 flex items-center justify-center">
                           <Briefcase className="w-3.5 h-3.5" />
                         </div>
@@ -393,7 +458,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                           {bootSpace} L
                         </span>
                         <span className="text-[10px] text-slate-500 font-medium">
-                          {isBike ? 'Pannier ready' : 'Luggage trunk'}
+                          {isBike ? tr('Pannier ready', 'బ్యాగ్ సౌకర్యం') : tr('Luggage trunk', 'లగేజీ డిక్కీ')}
                         </span>
                       </div>
                     </div>
@@ -401,48 +466,48 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                     {/* Climate / Comfort */}
                     <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Comfort</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr('Comfort', 'సౌకర్యం')}</span>
                         <div className="w-6 h-6 rounded-lg bg-cyan-50 dark:bg-cyan-950/70 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
                           <Wind className="w-3.5 h-3.5" />
                         </div>
                       </div>
                       <div>
                         <span className="font-extrabold text-sm text-slate-900 dark:text-white block">
-                          {isBike ? 'Free Helmet' : 'Chilled AC'}
+                          {isBike ? tr('Free Helmet', 'ఉచిత హెల్మెట్') : tr('Chilled AC', 'చల్లని AC')}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium">Included</span>
+                        <span className="text-[10px] text-slate-500 font-medium">{tr('Included', 'చేర్చబడింది')}</span>
                       </div>
                     </div>
 
                     {/* Safety */}
                     <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Safety</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr('Safety', 'భద్రత')}</span>
                         <div className="w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center">
                           <Shield className="w-3.5 h-3.5" />
                         </div>
                       </div>
                       <div>
                         <span className="font-extrabold text-sm text-slate-900 dark:text-white block">
-                          {isBike ? 'Disc ABS' : 'Dual Airbags'}
+                          {isBike ? tr('Disc ABS', 'డిస్క్ ABS') : tr('Dual Airbags', 'డ్యూయల్ ఎయిర్‌బ్యాగ్స్')}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium">Verified security</span>
+                        <span className="text-[10px] text-slate-500 font-medium">{tr('Verified security', 'ధృవీకరించబడిన భద్రత')}</span>
                       </div>
                     </div>
 
                     {/* Usage Allowance */}
                     <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">Daily Run</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">{tr('Daily Run', 'రోజువారీ కి.మీ')}</span>
                         <div className="w-6 h-6 rounded-lg bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                           <Calendar className="w-3.5 h-3.5" />
                         </div>
                       </div>
                       <div>
                         <span className="font-extrabold text-sm text-slate-900 dark:text-white block">
-                          {vehicle.kmLimit} KM / Day
+                          {vehicle.kmLimit} {tr('KM / Day', 'కి.మీ / రోజు')}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium">₹{vehicle.excessKmRate}/extra km</span>
+                        <span className="text-[10px] text-slate-500 font-medium">₹{vehicle.excessKmRate}/{tr('extra km', 'అదనపు కి.మీ')}</span>
                       </div>
                     </div>
                   </div>
@@ -457,35 +522,35 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                   <div className="flex items-baseline justify-between border-b border-white/20 pb-3">
                     <div>
                       <span className="text-xs uppercase font-bold text-blue-200 tracking-wider block">
-                        Rental Tariff
+                        {tr('Rental Tariff', 'అద్దె ధర')}
                       </span>
                       <div className="flex items-baseline gap-1.5 mt-0.5">
                         <span className="font-display font-black text-3xl sm:text-4xl text-white">
                           ₹{vehicle.pricePerDay.toLocaleString('en-IN')}
                         </span>
-                        <span className="text-xs text-blue-100 font-medium">/ 24 Hours</span>
+                        <span className="text-xs text-blue-100 font-medium">{tr('/ 24 Hours', '/ 24 గంటలు')}</span>
                       </div>
                     </div>
 
                     <span className="px-3 py-1 rounded-full text-xs font-black bg-white/20 backdrop-blur-md text-white border border-white/30">
-                      Standard
+                      {tr('Standard', 'ప్రామాణికం')}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div className="p-2.5 rounded-2xl bg-white/10 border border-white/15">
-                      <span className="text-[10px] text-blue-200 uppercase font-bold block">7-Day Weekly Rate</span>
+                      <span className="text-[10px] text-blue-200 uppercase font-bold block">{tr('7-Day Weekly Rate', '7-రోజుల వారపు ధర')}</span>
                       <span className="font-black text-sm text-white">₹{vehicle.pricePerWeek.toLocaleString('en-IN')}</span>
                     </div>
                     <div className="p-2.5 rounded-2xl bg-white/10 border border-white/15">
-                      <span className="text-[10px] text-blue-200 uppercase font-bold block">Security Deposit</span>
+                      <span className="text-[10px] text-blue-200 uppercase font-bold block">{tr('Security Deposit', 'సెక్యూరిటీ డిపాజిట్')}</span>
                       <span className="font-black text-sm text-white">₹{vehicle.deposit.toLocaleString('en-IN')}</span>
                     </div>
                   </div>
 
                   <div className="text-[11px] text-blue-100 flex items-center gap-1.5 pt-1">
                     <Info className="w-3.5 h-3.5 flex-shrink-0" />
-                    <span>Fuel not included. Deposit refunded on return.</span>
+                    <span>{tr('Fuel not included. Deposit refunded on return.', 'ఇంధనం అదనం. వాహనం తిరిగి ఇచ్చిన వెంటనే డిపాజిట్ వాపసు చేయబడుతుంది.')}</span>
                   </div>
                 </div>
 
@@ -493,7 +558,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 <div className="p-4 rounded-2xl bg-[#FAF6EC] dark:bg-slate-950 border border-[#E8DFCF] dark:border-slate-800 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                      Selected Variant Color:
+                      {tr('Selected Variant Color:', 'ఎంచుకున్న రంగు:')}
                     </span>
                     <span className="font-black text-sm text-slate-900 dark:text-white">
                       {selectedColor}
@@ -501,31 +566,31 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                   </div>
                   <div className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 font-bold">
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Applied to vehicle</span>
+                    <span>{tr('Applied to vehicle', 'వాహనానికి ఎంచుకోబడింది')}</span>
                   </div>
                 </div>
 
                 {/* Features & Inclusions List */}
                 <div className="p-5 rounded-3xl bg-white dark:bg-slate-950 border border-[#E8DFCF] dark:border-slate-800 shadow-sm space-y-3">
                   <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                    Included With Your Rental
+                    {tr('Included With Your Rental', 'మీ అద్దెతో పాటు లభించేవి')}
                   </h4>
                   <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                      <span>Original RC & Comprehensive Insurance</span>
+                      <span>{tr('Original RC & Comprehensive Insurance', 'ఒరిజినల్ RC & పూర్తి ఇన్సూరెన్స్')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                      <span>Sanitized & Cleaned Before Delivery</span>
+                      <span>{tr('Sanitized & Cleaned Before Delivery', 'డెలివరీకి ముందు పూర్తిగా శుభ్రం & శానిటైజ్ చేయబడుతుంది')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                      <span>24/7 Roadside Assistance in Kakinada</span>
+                      <span>{tr('24/7 Roadside Assistance in Kakinada', 'కాకినాడలో 24/7 రోడ్‌సైడ్ సహాయం')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                      <span>Zero Advance Payment to Express Interest</span>
+                      <span>{tr('Zero Advance Payment to Express Interest', 'ఆసక్తి తెలపడానికి ముందస్తు చెల్లింపు లేదు')}</span>
                     </div>
                     {vehicle.features && vehicle.features.slice(0, 3).map((feat, i) => (
                       <div key={i} className="flex items-center gap-2">
@@ -541,11 +606,18 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={handleInterestClick}
-                    className="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base tracking-wide shadow-xl shadow-blue-600/30 flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+                    disabled={vehicle.status === 'Maintenance'}
+                    className="w-full py-4 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base tracking-wide shadow-xl shadow-blue-600/30 flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Sparkles className="w-4 h-4" />
-                    <span>I'm Interested in This Vehicle</span>
-                    <ChevronRight className="w-4 h-4" />
+                    <span>
+                      {vehicle.status === 'Maintenance'
+                        ? tr('Currently in Temporary Servicing', 'ప్రస్తుతం తాత్కాలిక సర్వీసింగ్‌లో ఉంది')
+                        : vehicle.status === 'Booked'
+                        ? tr('Currently Booked — Express Interest for Next Slot', 'ప్రస్తుతం బుక్ అయింది — తదుపరి స్లాట్ కోసం ఆసక్తి తెలపండి')
+                        : tr("I'm Interested in This Vehicle", 'ఈ వాహనంపై నాకు ఆసక్తి ఉంది')}
+                    </span>
+                    {vehicle.status !== 'Maintenance' && <ChevronRight className="w-4 h-4" />}
                   </button>
 
                   <div className="grid grid-cols-2 gap-2.5">
@@ -555,7 +627,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                       rel="noopener noreferrer"
                       className="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center shadow-md shadow-emerald-600/20"
                     >
-                      <span>💬 WhatsApp Enquiry</span>
+                      <span>💬 {tr('WhatsApp Enquiry', 'వాట్సాప్ విచారణ')}</span>
                     </a>
 
                     <a
@@ -563,7 +635,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                       className="py-3 px-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors text-center border border-slate-200 dark:border-slate-700"
                     >
                       <PhoneCall className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Call Support</span>
+                      <span>{tr('Call Support', 'కాల్ చేయండి')}</span>
                     </a>
                   </div>
                 </div>
@@ -586,10 +658,10 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
               <div className="flex items-center gap-2">
                 <ImageIcon className="w-5 h-5 text-blue-400" />
                 <h3 className="font-bold text-base sm:text-lg">
-                  {vehicle.name} — Photo Showcase & Colors
+                  {vehicle.name} — {tr('Photo Showcase & Colors', 'ఫోటో షోకేస్ & రంగులు')}
                 </h3>
                 <span className="text-xs text-slate-400">
-                  ({galleryActiveIndex + 1} of {galleryItems.length})
+                  ({galleryActiveIndex + 1} {tr('of', '/')} {galleryItems.length})
                 </span>
               </div>
 

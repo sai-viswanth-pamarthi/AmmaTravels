@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Bus, Clock, MapPin, CheckCircle2, Navigation, RefreshCw, X, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 
 interface ShuttleTrackerModalProps {
   isOpen: boolean;
@@ -10,6 +11,7 @@ export const ShuttleTrackerModal: React.FC<ShuttleTrackerModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { tr } = useLanguage();
   const [refreshing, setRefreshing] = useState(false);
 
   if (!isOpen) return null;
@@ -71,7 +73,7 @@ export const ShuttleTrackerModal: React.FC<ShuttleTrackerModalProps> = ({
         <div className="flex items-center justify-between mb-2 pr-10">
           <div className="flex items-center gap-2 text-xs font-black uppercase text-blue-600 dark:text-blue-400">
             <Bus className="w-4 h-4 fill-blue-500/20" />
-            <span>LIVE SHUTTLE TELEMETRY</span>
+            <span>{tr('LIVE SHUTTLE TELEMETRY', 'లైవ్ షటిల్ టెలిమెట్రీ')}</span>
           </div>
 
           <button
@@ -79,15 +81,18 @@ export const ShuttleTrackerModal: React.FC<ShuttleTrackerModalProps> = ({
             className="flex items-center gap-1.5 text-xs text-neutral-500 hover:text-blue-600 transition-colors min-h-[44px] px-2 py-1"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <span>{tr('Refresh', 'రిఫ్రెష్')}</span>
           </button>
         </div>
 
         <h3 className="text-2xl sm:text-3xl font-black text-stone-900 dark:text-white tracking-tight">
-          Complimentary Shuttle Tracker
+          {tr('Complimentary Shuttle Tracker', 'ఉచిత షటిల్ ట్రాకర్')}
         </h3>
         <p className="text-xs sm:text-sm text-stone-600 dark:text-neutral-400 mt-1 mb-6">
-          Track our free airport, railway station, and intra-hub express customer shuttles in real-time.
+          {tr(
+            'Track our free airport, railway station, and intra-hub express customer shuttles in real-time.',
+            'మా ఉచిత ఎయిర్‌పోర్ట్, రైల్వే స్టేషన్ మరియు హబ్ షటిల్ బస్సులను లైవ్‌లో ట్రాక్ చేయండి.'
+          )}
         </p>
 
         <div className="space-y-4">
@@ -127,7 +132,7 @@ export const ShuttleTrackerModal: React.FC<ShuttleTrackerModalProps> = ({
                   {shuttle.driver} • {shuttle.busNumber}
                 </span>
                 <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                  {shuttle.seatsAvailable} Free Seats Available
+                  {shuttle.seatsAvailable} {tr('Free Seats Available', 'ఉచిత సీట్లు అందుబాటులో ఉన్నాయి')}
                 </span>
               </div>
             </div>
@@ -137,7 +142,10 @@ export const ShuttleTrackerModal: React.FC<ShuttleTrackerModalProps> = ({
         <div className="mt-6 p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-xs text-blue-900 dark:text-blue-200 flex items-center gap-2.5">
           <Bus className="w-5 h-5 text-blue-600 flex-shrink-0" />
           <span>
-            Need an instant private transfer? Show your Amma Travels rental reservation number at any hub desk for VIP priority pickup.
+            {tr(
+              'Need an instant private transfer? Show your Amma Travels rental reservation number at any hub desk for VIP priority pickup.',
+              'తక్షణ ప్రైవేట్ ట్రాన్స్‌ఫర్ కావాలా? ఏ హబ్ డెస్క్ వద్దనైనా మీ అమ్మా ట్రావెల్స్ రిఫరెన్స్ నంబర్ చూపించి VIP పికప్ పొందండి.'
+            )}
           </span>
         </div>
       </div>

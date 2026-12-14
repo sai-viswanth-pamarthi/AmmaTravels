@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useBusinessSettings } from '@/lib/settings';
 import { getGeneralSupportWhatsAppUrl } from '@/lib/whatsapp';
+import { useLanguage } from '@/lib/i18n';
 
 interface FooterProps {
   onSelectSection: (section: string) => void;
@@ -28,6 +29,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenAdmin,
   onSecretAdminTrigger,
 }) => {
+  const { tr } = useLanguage();
   const [settings] = useBusinessSettings();
   const secretClickRef = React.useRef<{ count: number; timer: NodeJS.Timeout | null }>({ count: 0, timer: null });
 
@@ -72,16 +74,18 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
-              Kakinada’s premier self-drive automotive and bike rental service.
-              Dedicated to safe journeys, transparent tariffs, verified fleet, and pure Godavari hospitality.
+              {tr(
+                'Kakinada’s premier self-drive automotive and bike rental service. Dedicated to safe journeys, transparent tariffs, verified fleet, and pure Godavari hospitality.',
+                'కాకినాడలో అగ్రశ్రేణి సెల్ఫ్-డ్రైవ్ కార్ మరియు బైక్ అద్దె సేవ. సురక్షిత ప్రయాణం, పారదర్శక ధరలు మరియు స్వచ్ఛమైన గోదావరి ఆతిథ్యానికి కట్టుబడి ఉన్నాము.'
+              )}
             </p>
 
             <div className="flex items-center gap-3 pt-2 text-xs text-slate-400">
               <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800">
-                AP Commercial Fleet Permit
+                {tr('AP Commercial Fleet Permit', 'AP కమర్షియల్ పర్మిట్')}
               </span>
               <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800">
-                100% Sanitized
+                {tr('100% Sanitized', '100% శానిటైజ్డ్')}
               </span>
             </div>
           </div>
@@ -89,7 +93,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Vehicle Fleet Links */}
           <div className="space-y-3">
             <h4 className="font-display font-bold text-xs text-white uppercase tracking-wider">
-              Fleet Rentals
+              {tr('Fleet Rentals', 'మా వాహనాలు')}
             </h4>
             <ul className="space-y-2 text-xs text-slate-400">
               <li>
@@ -97,7 +101,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectSection('vehicles')}
                   className="hover:text-blue-400 transition-colors focus-visible:outline-none focus-visible:text-blue-400"
                 >
-                  2023 BMW M3 Touring (High Performance)
+                  Mahindra Thar Roxx & XUV 7XO
                 </button>
               </li>
               <li>
@@ -105,7 +109,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectSection('vehicles')}
                   className="hover:text-blue-400 transition-colors focus-visible:outline-none focus-visible:text-blue-400"
                 >
-                  Audi A6 C8 Limousine (Executive Sedan)
+                  Toyota Innova Crysta & Ertiga
                 </button>
               </li>
               <li>
@@ -113,7 +117,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectSection('vehicles')}
                   className="hover:text-blue-400 transition-colors focus-visible:outline-none focus-visible:text-blue-400"
                 >
-                  Royal Enfield Himalayan 450
+                  Maruti Swift, Dzire & Hyundai Verna
                 </button>
               </li>
               <li>
@@ -121,7 +125,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectSection('vehicles')}
                   className="hover:text-blue-400 transition-colors focus-visible:outline-none focus-visible:text-blue-400"
                 >
-                  Royal Enfield Classic 350
+                  Royal Enfield Bullet 350 & GT 650
                 </button>
               </li>
               <li>
@@ -129,7 +133,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectSection('vehicles')}
                   className="hover:text-blue-400 transition-colors focus-visible:outline-none focus-visible:text-blue-400"
                 >
-                  Honda Activa 6G
+                  Yamaha R15 V4 & KTM Duke 200
                 </button>
               </li>
               <li>
@@ -137,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectSection('vehicles')}
                   className="hover:text-blue-400 transition-colors focus-visible:outline-none focus-visible:text-blue-400"
                 >
-                  Yamaha Aerox 155
+                  Honda Activa 6G & Vespa 125
                 </button>
               </li>
             </ul>
@@ -146,24 +150,24 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Rental Assurances */}
           <div className="space-y-3">
             <h4 className="font-display font-bold text-xs text-white uppercase tracking-wider">
-              Rental Assurances
+              {tr('Rental Assurances', 'అద్దె హామీలు')}
             </h4>
             <ul className="space-y-2 text-xs text-slate-400">
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                <span>Verified Multi-Point Inspection</span>
+                <span>{tr('Verified Multi-Point Inspection', 'పూర్తి భద్రతా తనిఖీ')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                <span>Zero Hidden Deposit Traps</span>
+                <span>{tr('Zero Hidden Deposit Traps', 'ఎటువంటి దాచిన ఛార్జీలు లేవు')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                <span>100% Sanitized Fleet</span>
+                <span>{tr('100% Sanitized Fleet', '100% శుభ్రమైన వాహనాలు')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                <span>24/7 Roadside Assistance</span>
+                <span>{tr('24/7 Roadside Assistance', '24/7 రోడ్‌సైడ్ సహాయం')}</span>
               </li>
               <li>
                 <button
@@ -171,7 +175,7 @@ export const Footer: React.FC<FooterProps> = ({
                   className="text-blue-400 hover:text-blue-300 font-bold transition-colors flex items-center gap-1 mt-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
                 >
                   <Search className="w-3.5 h-3.5" />
-                  <span>Track Your Interest</span>
+                  <span>{tr('Track Your Interest', 'మీ విచారణను ట్రాక్ చేయండి')}</span>
                 </button>
               </li>
             </ul>
@@ -180,7 +184,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Hub Location & Admin */}
           <div className="space-y-3">
             <h4 className="font-display font-bold text-xs text-white uppercase tracking-wider">
-              Kakinada Hub
+              {tr('Kakinada Hub', 'కాకినాడ హబ్')}
             </h4>
             <div className="text-xs text-slate-400 space-y-2">
               <p className="flex items-start gap-1.5">
@@ -202,7 +206,7 @@ export const Footer: React.FC<FooterProps> = ({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/40 text-xs font-semibold transition-all"
                 >
-                  <span>💬 WhatsApp Support</span>
+                  <span>💬 {tr('WhatsApp Support', 'వాట్సాప్ సహాయం')}</span>
                 </a>
               </div>
             </div>
@@ -218,7 +222,7 @@ export const Footer: React.FC<FooterProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-black uppercase tracking-wider text-amber-400">
-                  Website Still Under Active Construction
+                  {tr('Website Still Under Active Construction', 'వెబ్‌సైట్ ఇంకా నిర్మాణ దశలో ఉంది')}
                 </span>
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
@@ -309,14 +313,14 @@ export const Footer: React.FC<FooterProps> = ({
               onClick={() => onSelectSection('hero')}
               className="hover:text-white transition-colors focus-visible:outline-none focus-visible:text-blue-400 min-h-[44px] flex items-center"
             >
-              Privacy Policy
+              {tr('Privacy Policy', 'గోప్యతా విధానం')}
             </button>
             <span>•</span>
             <button
               onClick={() => onSelectSection('hero')}
               className="hover:text-white transition-colors focus-visible:outline-none focus-visible:text-blue-400 min-h-[44px] flex items-center"
             >
-              Rental Terms
+              {tr('Rental Terms', 'అద్దె నిబంధనలు')}
             </button>
             <span>•</span>
             <button

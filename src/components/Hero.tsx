@@ -15,6 +15,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useBusinessSettings } from '@/lib/settings';
+import { useLanguage, translateLocation } from '@/lib/i18n';
 
 export interface BookingSearchParams {
   pickupLocation: string;
@@ -60,6 +61,7 @@ const LaptopDatePicker: React.FC<LaptopDatePickerProps> = ({
   onChange,
   minDate,
 }) => {
+  const { lang, tr } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -99,10 +101,9 @@ const LaptopDatePicker: React.FC<LaptopDatePickerProps> = ({
     };
   }, [isOpen]);
 
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
+  const monthNames = lang === 'te'
+    ? ['జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జూలై', 'ఆగస్టు', 'సెప్టెంబర్', 'అక్టోబర్', 'నవంబర్', 'డిసెంబర్']
+    : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   const handlePrevMonth = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -136,11 +137,11 @@ const LaptopDatePicker: React.FC<LaptopDatePickerProps> = ({
   };
 
   const formattedDisplay = useMemo(() => {
-    if (!value) return 'Select Date';
+    if (!value) return tr('Select Date', 'తేదీ ఎంచుకోండి');
     try {
       const d = new Date(value + 'T00:00:00');
       if (isNaN(d.getTime())) return value;
-      return d.toLocaleDateString('en-US', {
+      return d.toLocaleDateString(lang === 'te' ? 'te-IN' : 'en-US', {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
@@ -148,7 +149,7 @@ const LaptopDatePicker: React.FC<LaptopDatePickerProps> = ({
     } catch {
       return value;
     }
-  }, [value]);
+  }, [value, lang, tr]);
 
   const todayStr = new Date().toISOString().split('T')[0];
 
@@ -198,13 +199,13 @@ const LaptopDatePicker: React.FC<LaptopDatePickerProps> = ({
 
           {/* Weekday Labels */}
           <div className="grid grid-cols-7 gap-1 pt-2.5 pb-1 text-center text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase">
-            <span>Su</span>
-            <span>Mo</span>
-            <span>Tu</span>
-            <span>We</span>
-            <span>Th</span>
-            <span>Fr</span>
-            <span>Sa</span>
+            <span>{tr('Su', 'ఆది')}</span>
+            <span>{tr('Mo', 'సోమ')}</span>
+            <span>{tr('Tu', 'మంగళ')}</span>
+            <span>{tr('We', 'బుధ')}</span>
+            <span>{tr('Th', 'గురు')}</span>
+            <span>{tr('Fr', 'శుక్ర')}</span>
+            <span>{tr('Sa', 'శని')}</span>
           </div>
 
           {/* Day Buttons Grid */}
@@ -263,14 +264,14 @@ const LaptopDatePicker: React.FC<LaptopDatePickerProps> = ({
               }}
               className="font-bold text-blue-600 dark:text-blue-400 hover:underline"
             >
-              Today
+              {tr('Today', 'ఈరోజు')}
             </button>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-slate-700 dark:text-slate-200"
             >
-              Done
+              {tr('Done', 'పూర్తయింది')}
             </button>
           </div>
         </div>
@@ -292,6 +293,7 @@ const LaptopTimePicker: React.FC<LaptopTimePickerProps> = ({
   value,
   onChange,
 }) => {
+  const { tr } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -389,7 +391,7 @@ const LaptopTimePicker: React.FC<LaptopTimePickerProps> = ({
         <div className="absolute top-full right-0 mt-2 z-50 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-4 animate-in fade-in zoom-in-95 duration-150">
           <div className="text-center pb-2 border-b border-slate-100 dark:border-slate-800">
             <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Laptop Time Stepper
+              {tr('Time Stepper', 'సమయం ఎంచుకోండి')}
             </span>
           </div>
 
@@ -416,7 +418,7 @@ const LaptopTimePicker: React.FC<LaptopTimePickerProps> = ({
               >
                 <ChevronDown className="w-4 h-4" />
               </button>
-              <span className="text-[10px] font-bold text-slate-400 mt-1 uppercase">Hour</span>
+              <span className="text-[10px] font-bold text-slate-400 mt-1 uppercase">{tr('Hour', 'గంట')}</span>
             </div>
 
             <div className="font-black text-2xl text-slate-400 select-none -mt-4">:</div>
@@ -442,7 +444,7 @@ const LaptopTimePicker: React.FC<LaptopTimePickerProps> = ({
               >
                 <ChevronDown className="w-4 h-4" />
               </button>
-              <span className="text-[10px] font-bold text-slate-400 mt-1 uppercase">Min</span>
+              <span className="text-[10px] font-bold text-slate-400 mt-1 uppercase">{tr('Min', 'నిమి')}</span>
             </div>
 
             {/* AM/PM Toggle Column */}
@@ -471,7 +473,7 @@ const LaptopTimePicker: React.FC<LaptopTimePickerProps> = ({
               >
                 <ChevronDown className="w-4 h-4" />
               </button>
-              <span className="text-[10px] font-bold text-slate-400 mt-1 uppercase">AM/PM</span>
+              <span className="text-[10px] font-bold text-slate-400 mt-1 uppercase">{tr('AM/PM', 'ఉదయం/సాయంత్రం')}</span>
             </div>
           </div>
 
@@ -487,14 +489,14 @@ const LaptopTimePicker: React.FC<LaptopTimePickerProps> = ({
               }}
               className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline"
             >
-              Current Time
+              {tr('Current Time', 'ప్రస్తుత సమయం')}
             </button>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               className="px-3 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-bold text-xs"
             >
-              Done
+              {tr('Done', 'పూర్తయింది')}
             </button>
           </div>
         </div>
@@ -511,6 +513,7 @@ export const Hero: React.FC<HeroProps> = ({
   onOpenLocationsModal,
   onOpenShuttleTracker,
 }) => {
+  const { lang, tr } = useLanguage();
   const [businessSettings] = useBusinessSettings();
   const pickupLocations = useMemo(() => {
     return businessSettings.locations && businessSettings.locations.length > 0
@@ -554,25 +557,35 @@ export const Hero: React.FC<HeroProps> = ({
       const r = new Date(`${returnDate}T${returnTime}:00`);
       const diffMs = r.getTime() - p.getTime();
       if (diffMs <= 0) {
-        return { totalDays: 1, totalHours: 24, label: '1 Day (Min. Booking)', isValid: false };
+        return { totalDays: 1, totalHours: 24, label: tr('1 Day (Min. Booking)', '1 రోజు (కనీస బుకింగ్)'), isValid: false };
       }
       const totalHours = Math.round(diffMs / (1000 * 60 * 60));
       const days = Math.floor(totalHours / 24);
       const remainingHours = totalHours % 24;
       const billedDays = days + (remainingHours > 2 ? 1 : 0);
       let label = '';
-      if (days > 0 && remainingHours > 0) {
-        label = `${days} Day${days > 1 ? 's' : ''}, ${remainingHours} Hr${remainingHours > 1 ? 's' : ''}`;
-      } else if (days > 0) {
-        label = `${days} Day${days > 1 ? 's' : ''} (${totalHours} hrs)`;
+      if (lang === 'te') {
+        if (days > 0 && remainingHours > 0) {
+          label = `${days} రోజు${days > 1 ? 'లు' : ''}, ${remainingHours} గంట${remainingHours > 1 ? 'లు' : ''}`;
+        } else if (days > 0) {
+          label = `${days} రోజు${days > 1 ? 'లు' : ''} (${totalHours} గంటలు)`;
+        } else {
+          label = `${totalHours} గంటలు`;
+        }
       } else {
-        label = `${totalHours} Hours`;
+        if (days > 0 && remainingHours > 0) {
+          label = `${days} Day${days > 1 ? 's' : ''}, ${remainingHours} Hr${remainingHours > 1 ? 's' : ''}`;
+        } else if (days > 0) {
+          label = `${days} Day${days > 1 ? 's' : ''} (${totalHours} hrs)`;
+        } else {
+          label = `${totalHours} Hours`;
+        }
       }
       return { totalDays: Math.max(1, billedDays), totalHours, label, isValid: true };
     } catch {
-      return { totalDays: 1, totalHours: 24, label: '24 Hours', isValid: true };
+      return { totalDays: 1, totalHours: 24, label: tr('24 Hours', '24 గంటలు'), isValid: true };
     }
-  }, [pickupDate, pickupTime, returnDate, returnTime]);
+  }, [pickupDate, pickupTime, returnDate, returnTime, lang, tr]);
 
   // Dynamic preset handlers
   const handleApplyPresetDays = (days: number) => {
@@ -633,7 +646,7 @@ export const Hero: React.FC<HeroProps> = ({
         <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col items-center justify-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-bold tracking-wider uppercase text-white shadow-lg">
             <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-            <span>AMMA ENTERPRISES · SELF-DRIVE CARS & RENTAL BIKES · KAKINADA</span>
+            <span>{tr('AMMA ENTERPRISES · SELF-DRIVE CARS & RENTAL BIKES · KAKINADA', 'అమ్మా ఎంటర్‌ప్రైజెస్ · సెల్ఫ్-డ్రైవ్ కార్లు & బైక్‌ల అద్దె · కాకినాడ')}</span>
           </div>
 
           {/* The Official Banner Image - Centered, Unenlarged, Full Text & Visuals Completely Visible */}
@@ -646,7 +659,10 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
 
           <p className="text-xs sm:text-sm text-blue-100/90 text-center max-w-2xl font-medium pt-1">
-            Browse verified cars and bikes in Kakinada. Choose your dates below and click <strong className="text-white">"I'm Interested"</strong> — zero upfront payment, direct team contact.
+            {tr(
+              'Browse verified cars and bikes in Kakinada. Choose your dates below and click "I\'m Interested" — zero upfront payment, direct team contact.',
+              'కాకినాడలో ధృవీకరించబడిన కార్లు మరియు బైక్‌లను చూడండి. మీ తేదీలను ఎంచుకుని "నాకు ఆసక్తి ఉంది" క్లిక్ చేయండి — ముందస్తు చెల్లింపు లేదు, మా టీమ్ నేరుగా సంప్రదిస్తుంది.'
+            )}
           </p>
         </div>
 
@@ -666,11 +682,11 @@ export const Hero: React.FC<HeroProps> = ({
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse" />
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Select Dates & Express Interest
+                  {tr('Select Dates & Express Interest', 'తేదీలను ఎంచుకుని ఆసక్తి తెలపండి')}
                 </span>
               </div>
               <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                Zero advance payment • Direct team contact
+                {tr('Zero advance payment • Direct team contact', 'ముందస్తు చెల్లింపు లేదు • డైరెక్ట్ టీమ్ కాల్')}
               </span>
             </div>
 
@@ -682,7 +698,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
                 <div>
                   <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block leading-none">
-                    Calculated Duration
+                    {tr('Calculated Duration', 'ప్రయాణ వ్యవధి')}
                   </span>
                   <span className="font-extrabold text-blue-700 dark:text-blue-300 text-sm">
                     {durationInfo.label}
@@ -693,7 +709,7 @@ export const Hero: React.FC<HeroProps> = ({
               {/* Dynamic Duration Preset Chips */}
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mr-1 hidden sm:inline">
-                  Quick Duration:
+                  {tr('Quick Duration:', 'త్వరిత ఎంపిక:')}
                 </span>
                 <button
                   type="button"
@@ -704,7 +720,7 @@ export const Hero: React.FC<HeroProps> = ({
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
                   }`}
                 >
-                  1 Day
+                  {tr('1 Day', '1 రోజు')}
                 </button>
                 <button
                   type="button"
@@ -715,7 +731,7 @@ export const Hero: React.FC<HeroProps> = ({
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
                   }`}
                 >
-                  2 Days
+                  {tr('2 Days', '2 రోజులు')}
                 </button>
                 <button
                   type="button"
@@ -726,21 +742,21 @@ export const Hero: React.FC<HeroProps> = ({
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
                   }`}
                 >
-                  3 Days
+                  {tr('3 Days', '3 రోజులు')}
                 </button>
                 <button
                   type="button"
                   onClick={handleApplyWeekendPreset}
                   className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 transition-all"
                 >
-                  🌴 Weekend Getaway
+                  🌴 {tr('Weekend Getaway', 'వీకెండ్ ట్రిప్')}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleApplyPresetDays(7)}
                   className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-all"
                 >
-                  1 Week
+                  {tr('1 Week', '1 వారం')}
                 </button>
               </div>
             </div>
@@ -756,7 +772,7 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
               <div className="flex-1 min-w-0">
                 <span className="text-[10px] font-black uppercase tracking-wider text-stone-500 dark:text-neutral-400 block">
-                  PICK-UP LOCATION
+                  {tr('PICK-UP LOCATION', 'పికప్ స్థానం')}
                 </span>
                 <select
                   value={pickupLocation}
@@ -765,7 +781,7 @@ export const Hero: React.FC<HeroProps> = ({
                 >
                   {pickupLocations.map((loc) => (
                     <option key={loc} value={loc} className="bg-[#FFFDF7] dark:bg-neutral-900 text-black dark:text-white">
-                      {loc}
+                      {translateLocation(loc, lang)}
                     </option>
                   ))}
                 </select>
@@ -779,14 +795,14 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
               <div className="flex-1 min-w-0 grid grid-cols-2 gap-2">
                 <LaptopDatePicker
-                  label="PICK-UP"
+                  label={tr('PICK-UP', 'పికప్ తేదీ')}
                   value={pickupDate}
                   onChange={handlePickupDateChange}
                   minDate={new Date().toISOString().split('T')[0]}
                 />
                 <div className="pl-2 border-l border-[#E8DFCF] dark:border-slate-800">
                   <LaptopTimePicker
-                    label="TIME"
+                    label={tr('TIME', 'సమయం')}
                     value={pickupTime}
                     onChange={setPickupTime}
                   />
@@ -801,14 +817,14 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
               <div className="flex-1 min-w-0 grid grid-cols-2 gap-2">
                 <LaptopDatePicker
-                  label="RETURN"
+                  label={tr('RETURN', 'తిరిగి ఇచ్చే తేదీ')}
                   value={returnDate}
                   onChange={setReturnDate}
                   minDate={pickupDate}
                 />
                 <div className="pl-2 border-l border-[#E8DFCF] dark:border-slate-800">
                   <LaptopTimePicker
-                    label="TIME"
+                    label={tr('TIME', 'సమయం')}
                     value={returnTime}
                     onChange={setReturnTime}
                   />
@@ -823,7 +839,7 @@ export const Hero: React.FC<HeroProps> = ({
                 className="w-full py-4 px-4 sm:px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base tracking-wide shadow-xl shadow-blue-600/30 flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer btn-interactive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <Sparkles className="w-4 h-4 text-white" />
-                <span>I'm Interested</span>
+                <span>{tr("I'm Interested", 'నాకు ఆసక్తి ఉంది')}</span>
               </button>
             </div>
           </div>
@@ -836,7 +852,7 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
               <div className="flex-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                  RETURN / DROP-OFF LOCATION
+                  {tr('RETURN / DROP-OFF LOCATION', 'తిరిగి అప్పగించే స్థానం')}
                 </span>
                 <select
                   value={returnLocation}
@@ -845,7 +861,7 @@ export const Hero: React.FC<HeroProps> = ({
                 >
                   {pickupLocations.map((loc) => (
                     <option key={loc} value={loc} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                      {loc}
+                      {translateLocation(loc, lang)}
                     </option>
                   ))}
                 </select>
@@ -857,7 +873,7 @@ export const Hero: React.FC<HeroProps> = ({
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs font-semibold text-slate-600 dark:text-slate-400">
             {/* Toggle: Return to a different location */}
             <label className="flex items-center gap-2.5 cursor-pointer select-none">
-              <span>Return to a different location</span>
+              <span>{tr('Return to a different location', 'వేరే ప్రదేశంలో తిరిగి అప్పగించాలి')}</span>
               <div
                 onClick={() => setIsDifferentReturn(!isDifferentReturn)}
                 className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ease-in-out ${
@@ -873,7 +889,7 @@ export const Hero: React.FC<HeroProps> = ({
             </label>
 
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              * Click "I'm Interested" to browse fleet matching your schedule
+              {tr('* Click "I\'m Interested" to browse fleet matching your schedule', '* మీ షెడ్యూల్‌కు సరిపోయే వాహనాలను చూడటానికి "నాకు ఆసక్తి ఉంది" క్లిక్ చేయండి')}
             </span>
           </div>
         </form>
@@ -882,30 +898,31 @@ export const Hero: React.FC<HeroProps> = ({
         <div className="mt-8 flex flex-wrap items-center justify-center sm:justify-between gap-6 py-4 px-2 text-slate-700 dark:text-slate-300 text-xs sm:text-sm font-semibold">
           <div className="flex items-center gap-2">
             <Car className="w-4 h-4 text-blue-500" />
-            <span>Latest Models</span>
+            <span>{tr('Latest Models', 'కొత్త మోడల్స్')}</span>
           </div>
 
-          <div
+          <button
+            type="button"
             onClick={onOpenShuttleTracker}
             className="flex items-center gap-2 cursor-pointer hover:text-blue-500 transition-colors"
           >
             <Bus className="w-4 h-4 text-blue-500" />
-            <span>Free Shuttle</span>
-          </div>
+            <span>{tr('Free Shuttle', 'ఉచిత షటిల్')}</span>
+          </button>
 
           <div className="flex items-center gap-2">
             <Headphones className="w-4 h-4 text-blue-500" />
-            <span>24/7 Support</span>
+            <span>{tr('24/7 Support', '24/7 సహాయం')}</span>
           </div>
 
           <div className="flex items-center gap-2">
             <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-            <span>4.8★ (2.5k+ Reviews)</span>
+            <span>{tr('4.8★ (2.5k+ Reviews)', '4.8★ (2.5k+ సమీక్షలు)')}</span>
           </div>
 
           <div className="flex items-center gap-2">
             <Coins className="w-4 h-4 text-blue-500" />
-            <span>Affordable Rates</span>
+            <span>{tr('Affordable Rates', 'సరసమైన ధరలు')}</span>
           </div>
         </div>
       </div>

@@ -42,6 +42,53 @@ function getAuthHeaders(): Record<string, string> {
 }
 
 export const api = {
+  async uploadVehicleImages(files: File[]): Promise<string[]> {
+    if (!files || files.length === 0) return [];
+
+    const readAsDataUrl = (file: File): Promise<{ filename: string; mimeType: string; dataBase64: string }> =>
+      new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          resolve({
+            filename: file.name,
+            mimeType: file.type || 'image/jpeg',
+            dataBase64: String(reader.result || ''),
+          });
+        };
+        reader.onerror = () => reject(new Error(`Failed to read file: ${file.name}`));
+        reader.readAsDataURL(file);
+      });
+
+    const payloadFiles = await Promise.all(files.map(readAsDataUrl));
+
+    try {
+      const res = await fetch('/api/uploads/vehicle-images', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ files: payloadFiles }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        return Array.isArray(data.urls) ? data.urls : [];
+      }
+
+      if (res.status === 401 || res.status === 403) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || 'Admin login session required to upload images. Please sign out and log in again.');
+      }
+
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.error || 'Image upload failed on server.');
+    } catch (err: any) {
+      if (err?.message && !err.message.includes('Failed to fetch')) {
+        throw err;
+      }
+      // Fallback when running pure client-side without Express server
+      return payloadFiles.map((f) => f.dataBase64);
+    }
+  },
+
   // --- VEHICLES ---
   async getVehicles(filters?: {
     type?: string;
@@ -57,6 +104,9 @@ export const api = {
       const res = await fetch(`/api/vehicles?${query}`);
       if (res.ok) {
         const data = await res.json();
+        if (!filters || Object.keys(filters).length === 0) {
+          setStorage(STORAGE_KEYS.VEHICLES, data.vehicles);
+        }
         return data.vehicles;
       }
     } catch {
@@ -109,6 +159,12 @@ export const api = {
   },
 
   async saveVehicle(vehicle: Partial<Vehicle>): Promise<Vehicle> {
+    const notifyChanged = () => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('at_vehicles_changed'));
+      }
+    };
+
     try {
       const method = vehicle.id ? 'PUT' : 'POST';
       const url = vehicle.id ? `/api/vehicles/${vehicle.id}` : '/api/vehicles';
@@ -119,9 +175,28 @@ export const api = {
       });
       if (res.ok) {
         const data = await res.json();
-        return data.vehicle;
+        const saved: Vehicle = data.vehicle;
+        const cached = getStorage<Vehicle[]>(STORAGE_KEYS.VEHICLES, SEED_VEHICLES as any);
+        const existingIdx = cached.findIndex((v) => v.id === saved.id);
+        if (existingIdx !== -1) {
+          cached[existingIdx] = saved;
+        } else {
+          cached.unshift(saved);
+        }
+        setStorage(STORAGE_KEYS.VEHICLES, cached);
+        notifyChanged();
+        return saved;
       }
-    } catch {}
+
+      if (res.status === 401 || res.status === 403) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || 'Admin session expired or invalid. Please sign out and log in again as Admin.');
+      }
+    } catch (err: any) {
+      if (err?.message && !err.message.includes('Failed to fetch')) {
+        throw err;
+      }
+    }
 
     const list = getStorage<Vehicle[]>(STORAGE_KEYS.VEHICLES, SEED_VEHICLES as any);
     if (vehicle.id) {
@@ -130,6 +205,7 @@ export const api = {
         list[idx] = { ...list[idx], ...vehicle } as Vehicle;
       }
       setStorage(STORAGE_KEYS.VEHICLES, list);
+      notifyChanged();
       return list[idx];
     } else {
       const newV: Vehicle = {
@@ -148,17 +224,29 @@ export const api = {
       } as Vehicle;
       list.unshift(newV);
       setStorage(STORAGE_KEYS.VEHICLES, list);
+      notifyChanged();
       return newV;
     }
   },
 
   async deleteVehicle(id: string): Promise<void> {
     try {
-      await fetch(`/api/vehicles/${id}`, { method: 'DELETE', headers: getAuthHeaders() });
-    } catch {}
+      const res = await fetch(`/api/vehicles/${id}`, { method: 'DELETE', headers: getAuthHeaders() });
+      if (!res.ok && (res.status === 401 || res.status === 403)) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error || 'Admin session expired. Please log in again.');
+      }
+    } catch (err: any) {
+      if (err?.message && !err.message.includes('Failed to fetch')) {
+        throw err;
+      }
+    }
     let list = getStorage<Vehicle[]>(STORAGE_KEYS.VEHICLES, SEED_VEHICLES as any);
     list = list.filter((v) => v.id !== id);
     setStorage(STORAGE_KEYS.VEHICLES, list);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('at_vehicles_changed'));
+    }
   },
 
   // --- EVENT PACKAGES ---
@@ -413,6 +501,9 @@ export const api = {
       });
       if (res.ok) {
         const data = await res.json();
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('at_vehicles_changed'));
+        }
         return data.interest;
       }
     } catch {}
@@ -431,6 +522,23 @@ export const api = {
     };
     list[idx] = updated;
     setStorage(STORAGE_KEYS.INTERESTS, list);
+
+    // Sync linked vehicle status in offline fallback
+    if (updated.vehicleId) {
+      const vList = getStorage<Vehicle[]>(STORAGE_KEYS.VEHICLES, SEED_VEHICLES as any);
+      const vIdx = vList.findIndex((v) => v.id === updated.vehicleId);
+      if (vIdx !== -1) {
+        if (stage === 'Confirmed' && vList[vIdx].status !== 'Maintenance') {
+          vList[vIdx].status = 'Booked';
+        } else if (stage === 'Completed' && vList[vIdx].status === 'Booked') {
+          vList[vIdx].status = 'Available';
+        }
+        setStorage(STORAGE_KEYS.VEHICLES, vList);
+      }
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('at_vehicles_changed'));
+    }
 
     // Save activity log
     const logs = getStorage<ActivityLog[]>(STORAGE_KEYS.LOGS, []);
